@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Match the Look</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm grading-suite tool; precise, quiet, lets the photos carry the colour.
+   IDEA: a darkroom colour-match bench: master print on one side, the batch being toned on the other.
+   PICTURE: the live before/after viewer of the photo being regraded, large.
+   COLOUR and TYPE: neutral grey ground (so colour is judged true), safelight red accent; Archivo throughout.
+   LAYOUT: master column + wide stage on desktop; on phones a compact master row, viewer, and a fixed bottom action bar. */
+:root{color-scheme:light dark;--bg:light-dark(#ececea,#161617);--panel:light-dark(#fff,#212123);--ink:light-dark(#141414,#ededeb);--mute:light-dark(#5f5f5c,#a3a3a0);--line:light-dark(#d9d9d5,#343437);--acc:light-dark(#c4321d,#ff5f43);--well:light-dark(#dededa,#0e0e0f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.band{padding:clamp(14px,3vw,40px) max(4vw,14px)}
+.top{max-width:1320px;margin:0 auto;padding-bottom:0}
+h1{font-size:clamp(30px,4.4vw,46px);line-height:1.05;margin:0 0 8px;font-weight:800;letter-spacing:-.02em;text-wrap:balance}
+.top p{margin:0;max-width:66ch;color:var(--mute)}
+h2{font-size:20px;margin:0;font-weight:700}
+.grid{display:grid;grid-template-columns:minmax(0,350px) minmax(0,1fr);gap:20px;max-width:1320px;margin:0 auto;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr);gap:14px}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.card.over{outline:2px dashed var(--acc);outline-offset:-6px}
+.chead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.chead h2{margin-right:auto}
+.cnt{font-size:14px;color:var(--mute)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);font:500 15px Archivo,sans-serif;cursor:pointer;white-space:nowrap;user-select:none}
+.btn:hover{border-color:var(--mute)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+.btn.ghost{border-color:transparent;color:var(--mute);padding:0 10px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:focus-visible,.strip button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible+.btn{outline:3px solid var(--acc);outline-offset:2px}
+.mtop{display:grid;gap:12px}
+.mimg{display:block;position:relative;border-radius:10px;overflow:hidden;background:var(--well);aspect-ratio:3/2;cursor:pointer}
+.mimg img{width:100%;height:100%;object-fit:cover;display:block}
+.mimg span{position:absolute;inset:auto 8px 8px auto;background:rgb(0 0 0/.6);color:#fff;font-size:13px;padding:3px 9px;border-radius:6px}
+.lookname{font-size:28px;font-weight:800;line-height:1.1;margin:0 0 8px;letter-spacing:-.01em}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.tags li{font-size:13px;border:1px solid var(--line);border-radius:99px;padding:2px 10px}
+.pbar{display:flex;height:30px;border-radius:8px;overflow:hidden;margin:14px 0 4px}
+.pbar i{display:block}
+details{border-top:1px solid var(--line);margin-top:14px}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";margin-left:auto;width:9px;height:9px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);transition:transform .2s}
+details[open]>summary::after{transform:rotate(-135deg)}
+.sw{list-style:none;padding:0;margin:0 0 10px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px;font-size:14px}
+.sw li{display:flex;align-items:center;gap:8px;font-variant-numeric:tabular-nums}
+.sw i{width:16px;height:16px;border-radius:4px;flex:none;box-shadow:inset 0 0 0 1px rgb(127 127 127/.3)}
+.sw .n{margin-left:auto;color:var(--mute)}
+.m{display:grid;grid-template-columns:6.2em minmax(0,1fr) 3em;align-items:center;gap:10px;font-size:14px;margin:7px 0}
+.tr{position:relative;height:10px;border-radius:5px;background:var(--well)}
+.tr b{position:absolute;inset:0 auto 0 0;border-radius:5px;background:var(--mute);opacity:.55}
+.tr em{position:absolute;top:50%;width:13px;height:13px;margin:-6.5px 0 0 -6.5px;border-radius:50%;transition:left .2s}
+.tr .r{border:2px solid var(--ink);background:var(--panel)}
+.tr .d{background:var(--acc);box-shadow:0 0 0 2px var(--panel)}
+.mv{text-align:right;font-variant-numeric:tabular-nums;color:var(--mute)}
+.legend,.note{font-size:13px;color:var(--mute);margin:6px 0 0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.viewwrap{background:var(--well);border-radius:10px;padding:10px;display:flex;justify-content:center}
+.view{position:relative;width:100%;border-radius:6px;overflow:hidden;background:#000;aspect-ratio:3/2}
+.view canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.view:focus-within{outline:3px solid var(--acc);outline-offset:3px}
+#cmp{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y}
+.handle{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:#fff;box-shadow:0 0 6px rgb(0 0 0/.5);pointer-events:none}
+.handle::after{content:"";position:absolute;top:50%;left:50%;width:32px;height:32px;margin:-16px;border-radius:50%;background:#fff;box-shadow:0 1px 6px rgb(0 0 0/.4)}
+.lab{position:absolute;top:10px;font-size:13px;font-weight:700;color:#fff;background:rgb(0 0 0/.55);padding:3px 9px;border-radius:6px;pointer-events:none}
+.view.none .lab,.view.none .handle,.view.none #cmp{display:none}
+.empty{position:absolute;inset:0;display:grid;place-content:center;gap:6px;color:#ddd;font-size:17px;text-align:center;padding:20px;cursor:pointer;background:#1a1a1b}
+.empty[hidden]{display:none}
+.empty b{font-size:20px;color:#fff}
+.strip{display:flex;gap:10px;margin-top:12px;padding:8px 2px 6px;overflow-x:auto;scroll-snap-type:x proximity}
+.ti{position:relative;flex:none;scroll-snap-align:start}
+.th{display:block;width:84px;height:62px;padding:0;border-radius:7px;overflow:hidden;border:2px solid transparent;background:var(--well);cursor:pointer}
+.th.on{border-color:var(--acc)}
+.th img{width:100%;height:100%;object-fit:cover;display:block}
+.x{position:absolute;top:-8px;right:-8px;width:30px;height:30px;border-radius:50%;border:2px solid var(--panel);background:var(--ink);color:var(--panel);font:700 16px/1 Archivo,sans-serif;cursor:pointer;display:grid;place-items:center;padding:0}
+.ctrls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 28px;margin-top:4px}
+.ctl label{display:flex;justify-content:space-between;font-size:15px;font-weight:500}
+.ctl output{font-variant-numeric:tabular-nums;color:var(--mute)}
+.ctl small{display:block;font-size:13px;color:var(--mute);line-height:1.35;margin-top:-6px}
+input[type=range]{width:100%;height:44px;accent-color:var(--acc);margin:0}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{min-height:42px;padding:0 16px;border:0;background:transparent;color:var(--ink);font:500 15px Archivo,sans-serif;cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.on{background:var(--ink);color:var(--panel)}
+select{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:16px Archivo,sans-serif}
+.reads{font-size:14px;color:var(--mute);margin:8px 0 0}
+.reads b{color:var(--ink)}
+.dock{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.dstat{margin-right:auto;font-size:14px;color:var(--mute);display:grid;gap:6px;flex:1 1 180px}
+.dstat:empty{display:none}
+.prog{height:6px;border-radius:3px;background:var(--well);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
+.prog[hidden]{display:none}
+.foot{max-width:1320px;margin:0 auto;color:var(--mute);font-size:15px}
+.foot p{max-width:78ch;margin:0 0 8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.mobile-only{display:none}
+@media(max-width:700px){
+  .top p{font-size:15px}
+  .card{padding:14px;border-radius:12px}
+  .mtop{grid-template-columns:104px minmax(0,1fr);align-items:center}
+  .mimg{aspect-ratio:1}
+  .mimg span{inset:auto 4px 4px 4px;text-align:center;font-size:12px;padding:2px 4px}
+  .lookname{font-size:22px;margin-bottom:6px}
+  .tags li{font-size:12px;padding:1px 8px}
+  .ctrls{grid-template-columns:minmax(0,1fr)}
+  .viewwrap{padding:0;background:none}
+  .desk-only{display:none}
+  .mobile-only{display:inline-flex}
+  body{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+  .dock{position:fixed;left:0;right:0;bottom:0;z-index:5;margin:0;background:var(--panel);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);box-shadow:0 -6px 20px rgb(0 0 0/.12)}
+  .dstat{grid-column:1/-1;flex:none}
+  .dock .btn{width:100%;min-height:48px}
+}
+@media(prefers-reduced-motion:reduce){.tr em,.prog i,summary::after{transition:none}}
+</style>
+</head>
+<body>
+<header class="band top">
+  <h1>Match the look</h1>
+  <p>Set one photo as the master look, then select a batch of photos. Each is regraded to the master's palette, light and mood, ready to download together. Everything runs on your device; nothing is uploaded.</p>
+</header>
+
+<main class="band grid">
+  <section class="card" id="mcard" aria-labelledby="mh">
+    <div class="chead">
+      <h2 id="mh">Master look</h2>
+      <label class="btn" for="mf">Replace</label>
+      <input type="file" id="mf" accept="image/*" class="sr">
+    </div>
+    <div class="mtop">
+      <label class="mimg" for="mf"><img id="mthumb" alt="Master photo"><span>Tap to replace</span></label>
+      <div>
+        <p class="lookname" id="lname">Reading…</p>
+        <ul class="tags" id="tags"></ul>
+      </div>
+    </div>
+    <div class="pbar" id="pbar" aria-hidden="true"></div>
+    <p class="note" id="msrc"></p>
+    <details id="dmood">
+      <summary>Palette and mood readings</summary>
+      <ul class="sw" id="sw" aria-label="Master palette"></ul>
+      <div id="meters"></div>
+      <p class="legend">Grey bar is the master. Ring is the photo on screen before, red dot is after.</p>
+      <div class="row">
+        <button class="btn" id="copy" type="button">Copy look</button>
+        <button class="btn" id="savelook" type="button">Save look</button>
+        <label class="btn" for="lf">Load look</label>
+        <input type="file" id="lf" accept=".json,application/json" class="sr">
+      </div>
+    </details>
+  </section>
+
+  <section class="card" id="scard" aria-labelledby="sh">
+    <div class="chead">
+      <h2 id="sh">Your photos</h2>
+      <span class="cnt" id="cnt"></span>
+      <button class="btn ghost" id="clear" type="button" hidden>Clear all</button>
+      <label class="btn pri desk-only" for="tf">Select photos</label>
+      <input type="file" id="tf" accept="image/*" multiple class="sr">
+    </div>
+    <div class="viewwrap">
+      <div class="view" id="view">
+        <canvas id="cA"></canvas><canvas id="cB"></canvas>
+        <span class="lab" style="left:10px">Before</span><span class="lab" style="right:10px">After</span>
+        <div class="handle" id="hdl" style="left:50%"></div>
+        <input type="range" id="cmp" min="0" max="100" value="50" aria-label="Before and after divider">
+        <label class="empty" id="empty" for="tf" hidden><b>Select photos</b><span>Choose as many as you like. Each gets the master look.</span></label>
+      </div>
+    </div>
+    <div class="strip" id="strip" aria-label="Selected photos"></div>
+    <p class="reads" id="reads"></p>
+
+    <details id="dadj" open>
+      <summary>Adjust the match</summary>
+      <div class="seg" role="group" aria-label="Presets">
+        <button type="button" data-p="subtle">Subtle</button><button type="button" data-p="match">Match</button><button type="button" data-p="strong">Strong</button>
+      </div>
+      <div class="ctrls" id="ctrls"></div>
+      <p class="note">Settings apply to every photo in the batch.</p>
+    </details>
+
+    <details id="dsave">
+      <summary>Download options</summary>
+      <div class="row" style="margin-top:0">
+        <label for="size" style="font-size:15px">Size</label>
+        <select id="size">
+          <option value="full">Original size (up to 16 MP)</option>
+          <option value="3000">Large, 3000 px</option>
+          <option value="2048">Medium, 2048 px</option>
+        </select>
+      </div>
+      <div class="row">
+        <button class="btn" id="saveone" type="button">Save this photo</button>
+        <button class="btn" id="saveeach" type="button">Save one by one</button>
+      </div>
+      <p class="note">Download all gives one .zip file. On iPhone, Save one by one opens the share sheet for each photo so you can tap Save Image straight to Photos.</p>
+    </details>
+
+    <div class="dock" id="dock">
+      <div class="dstat" id="dstat"></div>
+      <label class="btn mobile-only" for="tf">Add photos</label>
+      <button class="btn pri" id="saveall" type="button">Download all</button>
+    </div>
+  </section>
+</main>
+
+<footer class="band foot">
+  <p><b>How it works.</b> Each photo is converted to Lab colour, which separates lightness from two colour axes (green–magenta and blue–yellow). The master's average and spread on each axis become the look. Tone match moves a photo's lightness and contrast to the master's; Colour match moves its colour balance and saturation. Palette pull nudges colours toward the nearest of the master's six key colours.</p>
+  <p>The master look is remembered on this device. Save look exports it as a file you can load later or share with someone else.</p>
+</footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const narrow=matchMedia('(max-width:700px)').matches,coarse=matchMedia('(pointer:coarse)').matches;
+const DEC=new Float32Array(256);for(let i=0;i<256;i++){const v=i/255;DEC[i]=v<=.04045?v/12.92:((v+.055)/1.055)**2.4}
+const ENC=new Uint8ClampedArray(4096);for(let i=0;i<4096;i++){const v=i/4095;ENC[i]=Math.round(255*(v<=.0031308?12.92*v:1.055*v**(1/2.4)-.055))}
+const T=new Float32Array(3);
+const fl=t=>t>.008856?Math.cbrt(t):7.787*t+16/116;
+const fi=t=>t>.206893?t*t*t:(t-16/116)/7.787;
+const en=v=>ENC[v<=0?0:v>=1?4095:(v*4095+.5)|0];
+function lab(r,g,b){r=DEC[r];g=DEC[g];b=DEC[b];
+  const fx=fl((.4124564*r+.3575761*g+.1804375*b)/.95047),fy=fl(.2126729*r+.7151522*g+.072175*b),fz=fl((.0193339*r+.119192*g+.9503041*b)/1.08883);
+  T[0]=116*fy-16;T[1]=500*(fx-fy);T[2]=200*(fy-fz)}
+function rgb(L,a,b,o,i){const fy=(L+16)/116,X=.95047*fi(fy+a/500),Y=fi(fy),Z=1.08883*fi(fy-b/200);
+  o[i]=en(3.2404542*X-1.5371385*Y-.4985314*Z);o[i+1]=en(-.969266*X+1.8760108*Y+.041556*Z);o[i+2]=en(.0556434*X-.2040259*Y+1.0572252*Z)}
+const hex=(L,a,b)=>{const o=[0,0,0];rgb(L,a,b,o,0);return '#'+o.map(v=>v.toString(16).padStart(2,'0')).join('')};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const tick=()=>new Promise(r=>setTimeout(r,16));
+
+function px(src,max,area=Infinity){const w0=src.naturalWidth||src.width,h0=src.naturalHeight||src.height,s=Math.min(1,max/Math.max(w0,h0),Math.sqrt(area/(w0*h0)));
+  const w=Math.max(1,Math.round(w0*s)),h=Math.max(1,Math.round(h0*s)),c=document.createElement('canvas');c.width=w;c.height=h;
+  const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(src,0,0,w,h);return {c,w,h,d:x.getImageData(0,0,w,h)}}
+function toLab(d){const n=d.width*d.height,L=new Float32Array(n),A=new Float32Array(n),B=new Float32Array(n),p=d.data;
+  for(let i=0;i<n;i++){lab(p[4*i],p[4*i+1],p[4*i+2]);L[i]=T[0];A[i]=T[1];B[i]=T[2]}return {n,L,A,B}}
+function stats(L,A,B,n){const s=[0,0,0],q=[0,0,0];let C=0;
+  for(let i=0;i<n;i++){const v=[L[i],A[i],B[i]];for(let c=0;c<3;c++){s[c]+=v[c];q[c]+=v[c]*v[c]}C+=Math.hypot(A[i],B[i])}
+  const mu=s.map(v=>v/n);return {mu,sd:q.map((v,c)=>Math.sqrt(Math.max(0,v/n-mu[c]*mu[c]))),C:C/n}}
+function kmeans({n,L,A,B},K=6){let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  const cs=[[L[0],A[0],B[0]]],D=new Float32Array(n).fill(1e9);
+  const d2=(i,c)=>{const l=L[i]-c[0],a=A[i]-c[1],b=B[i]-c[2];return .5*l*l+a*a+b*b};
+  while(cs.length<K){let tot=0;for(let i=0;i<n;i++){D[i]=Math.min(D[i],d2(i,cs[cs.length-1]));tot+=D[i]}
+    let r=rnd()*tot,i=0;while(i<n-1&&(r-=D[i])>0)i++;cs.push([L[i],A[i],B[i]])}
+  let cnt=[];
+  for(let it=0;it<12;it++){const sm=cs.map(()=>[0,0,0]);cnt=cs.map(()=>0);
+    for(let i=0;i<n;i++){let bd=1e9,j=0;for(let k=0;k<cs.length;k++){const d=d2(i,cs[k]);if(d<bd){bd=d;j=k}}cnt[j]++;sm[j][0]+=L[i];sm[j][1]+=A[i];sm[j][2]+=B[i]}
+    cs.forEach((c,k)=>{if(cnt[k])for(let z=0;z<3;z++)c[z]=sm[k][z]/cnt[k]})}
+  return cs.map((c,k)=>({L:c[0],a:c[1],b:c[2],s:cnt[k]/n,C:Math.hypot(c[1],c[2]),h:(Math.atan2(c[2],c[1])*180/Math.PI+360)%360,hex:hex(c[0],c[1],c[2])}))
+    .filter(p=>p.s>0).sort((x,y)=>y.s-x.s)}
+function analyze(src){const P=px(src,220),lb=toLab(P.d);return {st:stats(lb.L,lb.A,lb.B,lb.n),pal:kmeans(lb),P}}
+
+function vibe(st,pal){const[L,a,b]=st.mu,sL=st.sd[0],C=st.C,t=[];
+  t.push(L>64?'Bright & airy':L<40?'Moody, low-key':'Mid-tone');
+  t.push(sL>22?'Punchy contrast':sL<13?'Soft, faded':'Natural contrast');
+  t.push(C<6?'Monochrome':C<14?'Muted colour':C>32?'Vivid colour':'Moderate colour');
+  t.push(b>7?'Warm':b<-3?'Cool':'Neutral balance');if(a>5)t.push('Rosy tint');else if(a<-4)t.push('Green cast');
+  const warm=b>7,cool=b<-3,to=pal&&pal.some(p=>p.C>14&&p.h>30&&p.h<85)&&pal.some(p=>p.C>10&&p.h>170&&p.h<260);
+  const name=C<6?'Black & white':to&&C>12?'Teal & orange':warm&&L<45?'Ember dusk':warm&&C>22?'Golden hour':warm?'Faded film':cool&&L<45?'Blue-hour noir':cool&&L>60?'Nordic airy':cool?'Cool cinematic':C>30?'Vivid natural':sL<13?'Soft matte':'Clean neutral';
+  return {name,tags:t}}
+
+const MET=[['Brightness',s=>s.mu[0],0,100,v=>v.toFixed(0)],['Contrast',s=>s.sd[0],0,35,v=>v.toFixed(0)],['Saturation',s=>s.C,0,50,v=>v.toFixed(0)],
+  ['Warmth',s=>s.mu[2],-20,30,v=>(v>0?'+':'')+v.toFixed(0)],['Tint',s=>s.mu[1],-15,30,v=>(v>0?'+':'')+v.toFixed(0)]];
+const pc=(v,lo,hi)=>Math.max(0,Math.min(100,(v-lo)/(hi-lo)*100)).toFixed(1);
+function meters(before,after){$('meters').innerHTML=MET.map(([n,f,lo,hi,fm])=>`<div class="m"><span>${n}</span><div class="tr"><b style="width:${pc(f(master.st),lo,hi)}%"></b>${before?`<em class="r" style="left:${pc(f(before),lo,hi)}%"></em>`:''}${after?`<em class="d" style="left:${pc(f(after),lo,hi)}%"></em>`:''}</div><span class="mv">${fm(f(master.st))}</span></div>`).join('')}
+
+let master=null,targets=[],cur=-1,pv=null,dl=null,raf=0,busy=false;
+const PRE={subtle:{tone:50,col:60,pull:0,mix:100},match:{tone:85,col:100,pull:20,mix:100},strong:{tone:100,col:100,pull:55,mix:100}};
+const CT=[['tone','Tone match','Lightness and contrast'],['col','Colour match','White balance and saturation'],['pull','Palette pull','Snap colours toward the master palette'],['mix','Overall mix','Blend with the original']];
+let prm={...PRE.match};
+try{const s=JSON.parse(localStorage.getItem('mtl.prm'));if(s&&CT.every(([k])=>typeof s[k]==='number'))prm=s}catch(e){}
+$('ctrls').innerHTML=CT.map(([k,n,h])=>`<div class="ctl"><label for="r-${k}">${n}<output id="o-${k}"></output></label><input type="range" id="r-${k}" min="0" max="100"><small>${h}</small></div>`).join('');
+function syncCtl(){CT.forEach(([k])=>{$('r-'+k).value=prm[k];$('o-'+k).textContent=prm[k]+'%'});
+  document.querySelectorAll('[data-p]').forEach(b=>{const p=PRE[b.dataset.p];b.classList.toggle('on',CT.every(([k])=>p[k]===prm[k]))})}
+CT.forEach(([k])=>$('r-'+k).addEventListener('input',e=>{prm[k]=+e.target.value;syncCtl();keep();sched()}));
+document.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>{prm={...PRE[b.dataset.p]};syncCtl();keep();sched()}));
+function keep(){try{localStorage.setItem('mtl.prm',JSON.stringify(prm))}catch(e){}}
+
+function grader(S){const M=master.st,P=prm,f=(c,amt)=>{const r=Math.min(2.5,Math.max(.4,M.sd[c]/Math.max(S.sd[c],.5)));return [1+amt*(r-1),S.mu[c],S.mu[c]+amt*(M.mu[c]-S.mu[c])]};
+  const[rL,l0,l1]=f(0,P.tone/100),[rA,a0,a1]=f(1,P.col/100),[rB,b0,b1]=f(2,P.col/100),pull=P.pull/100,mix=P.mix/100;
+  const pal=master.pal,K=pal.length,PL=pal.map(p=>p.L),PA=pal.map(p=>p.a),PB=pal.map(p=>p.b);
+  return (L,a,b)=>{let l=(L-l0)*rL+l1,x=(a-a0)*rA+a1,y=(b-b0)*rB+b1;
+    if(pull>0){let bd=1e9,j=0;for(let k=0;k<K;k++){const dl=l-PL[k],da=x-PA[k],db=y-PB[k],d=.25*dl*dl+da*da+db*db;if(d<bd){bd=d;j=k}}
+      const w=pull*Math.exp(-bd/1600);x+=(PA[j]-x)*w;y+=(PB[j]-y)*w;l+=(PL[j]-l)*w*.25}
+    if(mix<1){l=L+(l-L)*mix;x=a+(x-a)*mix;y=b+(y-b)*mix}
+    T[0]=l<0?0:l>100?100:l;T[1]=x;T[2]=y}}
+
+function sched(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;render()})}
+function render(){if(!master)return;if(!pv){meters(null,null);$('reads').textContent='';return}
+  const t=pv.t,g=grader(t.st),o=pv.out.data,{n,L,A,B}=pv.lb,aL=[],aA=[],aB=[];
+  for(let i=0;i<n;i++){g(L[i],A[i],B[i]);rgb(T[0],T[1],T[2],o,4*i);o[4*i+3]=255;if(i%7===0){aL.push(T[0]);aA.push(T[1]);aB.push(T[2])}}
+  $('cA').getContext('2d').putImageData(pv.out,0,0);
+  meters(t.st,stats(aL,aA,aB,aL.length));
+  $('reads').innerHTML=`<b>${esc(t.name)}</b> read as ${esc(vibe(t.st,t.pal).name)}; now matched to ${esc(master.name)}.`}
+
+function renderMaster(){const v=vibe(master.st,master.pal);master.name=v.name;$('mthumb').src=master.thumb||'';
+  $('lname').textContent=v.name;$('tags').innerHTML=v.tags.map(t=>`<li>${esc(t)}</li>`).join('');
+  $('pbar').innerHTML=master.pal.map(p=>`<i style="flex:${p.s.toFixed(4)};background:${p.hex}"></i>`).join('');
+  $('sw').innerHTML=master.pal.map(p=>`<li><i style="background:${p.hex}"></i>${p.hex}<span class="n">${Math.round(p.s*100)}%</span></li>`).join('');
+  try{localStorage.setItem('mtl.master',JSON.stringify(master))}catch(e){}
+  render()}
+function setMaster(src,note){const a=analyze(src);master={st:a.st,pal:a.pal,thumb:px(src,480).c.toDataURL('image/jpeg',.85)};$('msrc').textContent=note;renderMaster()}
+
+function addTarget(src,name,sample){const a=analyze(src);
+  targets.push({src,name,sample,st:a.st,pal:a.pal,thumb:px(src,200).c.toDataURL('image/jpeg',.8)})}
+function select(i){cur=Math.min(i,targets.length-1);const t=targets[cur],v=$('view');$('empty').hidden=!!t;v.classList.toggle('none',!t);
+  if(!t){pv=null;for(const id of['cA','cB'])$(id).width=0;v.style.aspectRatio='3/2';v.style.maxWidth=''}
+  else if(!pv||pv.t!==t){const P=px(t.src,coarse?1100:1400),lb=toLab(P.d);pv={t,lb,out:new ImageData(P.w,P.h)};
+    for(const id of['cA','cB']){const c=$(id);c.width=P.w;c.height=P.h}$('cB').getContext('2d').putImageData(P.d,0,0);
+    const r=P.w/P.h;v.style.aspectRatio=r;v.style.maxWidth=`calc(68vh * ${r.toFixed(4)})`}
+  strip();render();upd()}
+function strip(){const s=$('strip');s.textContent='';
+  targets.forEach((t,k)=>{const w=document.createElement('div');w.className='ti';
+    const b=document.createElement('button');b.type='button';b.className='th'+(k===cur?' on':'');b.setAttribute('aria-label','Show '+t.name);b.title=t.name;
+    const im=document.createElement('img');im.src=t.thumb;im.alt='';b.append(im);b.onclick=()=>select(k);
+    const x=document.createElement('button');x.type='button';x.className='x';x.textContent='×';x.setAttribute('aria-label','Remove '+t.name);
+    x.onclick=()=>{if(busy)return;targets.splice(k,1);select(k<cur?cur-1:cur)};w.append(b,x);s.append(w)});
+  const on=s.querySelector('.th.on');if(on){const w=on.parentNode;if(w.offsetLeft<s.scrollLeft||w.offsetLeft+w.offsetWidth>s.scrollLeft+s.clientWidth)s.scrollLeft=w.offsetLeft-8}
+  const n=targets.length;$('cnt').textContent=n?`${n} photo${n>1?'s':''}`:'';$('clear').hidden=!n;
+  $('saveall').textContent=n>1?`Download all (${n})`:'Download'}
+function loadImg(f){return new Promise((res,rej)=>{const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>res(im);im.onerror=rej;im.src=u})}
+async function addFiles(fs){fs=fs.filter(f=>f.type.startsWith('image/'));if(!fs.length||busy)return;
+  if(targets.every(t=>t.sample))targets=[];const first=targets.length;let bad=0;busy=true;upd();
+  for(let k=0;k<fs.length;k++){prog(`Adding ${k+1} of ${fs.length}…`,k/fs.length);await tick();
+    try{addTarget(await loadImg(fs[k]),fs[k].name,false)}catch(e){bad++}}
+  busy=false;pv=null;select(first);prog(bad?`${bad} file${bad>1?'s':''} could not be read`:`${fs.length-bad} added. Ready to download.`)}
+async function masterFile(f){if(!f||!f.type.startsWith('image/'))return;try{setMaster(await loadImg(f),'Master: '+f.name);pv&&render()}catch(e){prog('Could not read that image')}}
+
+$('tf').addEventListener('change',e=>{const fs=[...e.target.files];e.target.value='';addFiles(fs)});
+$('mf').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';masterFile(f)});
+$('clear').addEventListener('click',()=>{if(busy)return;targets=[];select(-1);prog('')});
+for(const[id,fn]of[['mcard',fs=>masterFile(fs[0])],['scard',addFiles]]){const el=$(id);
+  el.addEventListener('dragover',e=>{e.preventDefault();el.classList.add('over')});el.addEventListener('dragleave',()=>el.classList.remove('over'));
+  el.addEventListener('drop',e=>{e.preventDefault();el.classList.remove('over');fn([...e.dataTransfer.files])})}
+$('cmp').addEventListener('input',e=>{const v=+e.target.value;$('cB').style.clipPath=`inset(0 ${100-v}% 0 0)`;$('hdl').style.left=v+'%'});
+$('cB').style.clipPath='inset(0 50% 0 0)';
+
+function prog(msg,f){const d=$('dstat');d.textContent='';if(!msg)return;const s=document.createElement('span');s.textContent=msg;d.append(s);
+  if(f!=null){const p=document.createElement('div');p.className='prog';const i=document.createElement('i');i.style.width=(f*100).toFixed(1)+'%';p.append(i);d.append(p)}}
+function upd(){const ok=!!dl&&targets.length>0&&!busy;for(const id of['saveall','saveone','saveeach'])$(id).disabled=!ok;$('savelook').disabled=!dl;
+  $('saveeach').disabled=!ok||targets.length<2;$('saveall').title=dl?'':'Downloads are not available in this view'}
+
+const CRC=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;CRC[n]=c>>>0}
+const crc=u=>{let c=~0;for(let i=0;i<u.length;i++)c=CRC[(c^u[i])&255]^(c>>>8);return (~c)>>>0};
+function zip(files){const enc=new TextEncoder(),parts=[],cd=[],d=new Date();let off=0,cs=0;
+  const tm=(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1),dt=((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate();
+  for(const f of files){const nm=enc.encode(f.name),c=crc(f.data),sz=f.data.length,h=new DataView(new ArrayBuffer(30)),e=new DataView(new ArrayBuffer(46));
+    h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(10,tm,true);h.setUint16(12,dt,true);h.setUint32(14,c,true);h.setUint32(18,sz,true);h.setUint32(22,sz,true);h.setUint16(26,nm.length,true);
+    e.setUint32(0,0x02014b50,true);e.setUint16(4,20,true);e.setUint16(6,20,true);e.setUint16(8,0x0800,true);e.setUint16(12,tm,true);e.setUint16(14,dt,true);e.setUint32(16,c,true);e.setUint32(20,sz,true);e.setUint32(24,sz,true);e.setUint16(28,nm.length,true);e.setUint32(42,off,true);
+    parts.push(h,nm,f.data);cd.push(e,nm);off+=30+nm.length+sz;cs+=46+nm.length}
+  const z=new DataView(new ArrayBuffer(22));z.setUint32(0,0x06054b50,true);z.setUint16(8,files.length,true);z.setUint16(10,files.length,true);z.setUint32(12,cs,true);z.setUint32(16,off,true);
+  return new Blob([...parts,...cd,z],{type:'application/zip'})}
+
+const look=()=>({app:'match-the-look',version:1,name:master.name,st:master.st,pal:master.pal});
+const base=n=>(n.replace(/\.[^.]+$/,'').replace(/[^\w\- ]+/g,'').trim().slice(0,60)||'photo');
+function names(){const u=new Set();return targets.map(t=>{let b=base(t.name)+'-matched',n=b,k=2;while(u.has(n))n=b+'-'+k++;u.add(n);return n+'.jpg'})}
+async function full(t){const v=$('size').value,F=px(t.src,v==='full'?8000:+v,16e6),d=F.d.data,g=grader(t.st);
+  for(let i=0;i<d.length;i+=4){lab(d[i],d[i+1],d[i+2]);g(T[0],T[1],T[2]);rgb(T[0],T[1],T[2],d,i)}
+  F.c.getContext('2d').putImageData(F.d,0,0);const b=await new Promise(r=>F.c.toBlob(r,'image/jpeg',.92));F.c.width=0;if(!b)throw {code:'render'};return b}
+function why(e){return e&&e.code==='declined'?'Download cancelled':e&&e.code==='rate_limited'?'A save prompt is already open':e&&e.code==='render'?'This photo is too large for this device; try a smaller size':'Could not save here'}
+async function run(fn){if(busy||!dl)return;busy=true;upd();try{await fn()}catch(e){prog(why(e))}busy=false;upd()}
+$('saveall').addEventListener('click',()=>run(async()=>{const n=targets.length,nm=names(),files=[];
+  if(n===1){prog('Rendering…',0);await tick();await dl.save({filename:nm[0],data:await full(targets[0])});prog('Saved 1 photo');return}
+  for(let k=0;k<n;k++){prog(`Processing ${k+1} of ${n}…`,k/n);await tick();files.push({name:nm[k],data:new Uint8Array(await (await full(targets[k])).arrayBuffer())})}
+  prog('Packing zip…',1);await tick();await dl.save({filename:`matched-photos-${n}.zip`,data:zip(files)});prog(`Downloaded ${n} photos as one zip`)}));
+$('saveone').addEventListener('click',()=>run(async()=>{const t=targets[cur];prog('Rendering…',0);await tick();await dl.save({filename:names()[cur],data:await full(t)});prog('Saved '+t.name)}));
+$('saveeach').addEventListener('click',()=>run(async()=>{const n=targets.length,nm=names();let k=0;
+  for(;k<n;k++){prog(`Photo ${k+1} of ${n}: confirm to save`,k/n);await tick();try{await dl.save({filename:nm[k],data:await full(targets[k])})}catch(e){if(e&&e.code==='declined')break;throw e}}
+  prog(k===n?`Saved all ${n}`:`Stopped after ${k} of ${n}`)}));
+$('savelook').addEventListener('click',()=>run(async()=>{await dl.save({filename:'master-look.json',data:JSON.stringify({...look(),thumb:master.thumb},null,1)});prog('Look saved')}));
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(JSON.stringify(look(),null,1));prog('Look copied as JSON')}catch(e){prog('Copy was blocked here')}});
+$('lf').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{const j=JSON.parse(await f.text()),okn=a=>Array.isArray(a)&&a.length===3&&a.every(Number.isFinite);
+    if(!j.st||!okn(j.st.mu)||!okn(j.st.sd)||!Number.isFinite(j.st.C)||!Array.isArray(j.pal)||!j.pal.length)throw 0;
+    const pal=j.pal.slice(0,8).map(p=>{const L=+p.L,a=+p.a,b=+p.b;if(![L,a,b,+p.s].every(Number.isFinite))throw 0;return {L,a,b,s:+p.s,C:Math.hypot(a,b),h:(Math.atan2(b,a)*180/Math.PI+360)%360,hex:hex(L,a,b)}});
+    master={st:{mu:j.st.mu.map(Number),sd:j.st.sd.map(Number),C:+j.st.C},pal,thumb:typeof j.thumb==='string'&&/^data:image\/(jpeg|png|webp);base64,/.test(j.thumb)?j.thumb:''};
+    $('msrc').textContent='Master: loaded from '+f.name;renderMaster();prog('Look loaded')}catch(err){prog('That file is not a saved look')}});
+
+function scene(t,W=960,H=640){const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  let g=x.createLinearGradient(0,0,0,H*.66);g.addColorStop(0,t.sky[0]);g.addColorStop(1,t.sky[1]);x.fillStyle=g;x.fillRect(0,0,W,H);
+  g=x.createRadialGradient(W*.64,H*.5,0,W*.64,H*.5,W*.4);g.addColorStop(0,t.sun+'cc');g.addColorStop(1,t.sun+'00');x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.fillStyle=t.sun;x.beginPath();x.arc(W*.64,H*.5,W*.045,0,7);x.fill();
+  t.hills.forEach((col,k)=>{x.fillStyle=col;x.beginPath();x.moveTo(0,H*.72);
+    for(let i=0;i<=W;i+=8)x.lineTo(i,H*(.5+k*.065)-Math.sin(i/W*(4+k*2.3)+k*1.7)*H*(.07-k*.012)-Math.sin(i/W*17+k)*H*.012);x.lineTo(W,H*.72);x.fill()});
+  g=x.createLinearGradient(0,H*.7,0,H);g.addColorStop(0,t.water[0]);g.addColorStop(1,t.water[1]);x.fillStyle=g;x.fillRect(0,H*.7,W,H*.3);
+  x.fillStyle=t.sun+'55';for(let k=0;k<14;k++){const w=W*(.11-k*.006);x.fillRect(W*.64-w/2+Math.sin(k*2.1)*12,H*.72+k*H*.018,w,H*.006)}
+  x.fillStyle=t.hills[2];x.beginPath();x.moveTo(0,H);x.lineTo(0,H*.82);x.quadraticCurveTo(W*.18,H*.8,W*.34,H*.93);x.lineTo(W*.4,H);x.fill();
+  const im=x.getImageData(0,0,W,H),d=im.data;for(let i=0;i<d.length;i+=4){const z=(Math.random()-.5)*12;d[i]+=z;d[i+1]+=z;d[i+2]+=z}x.putImageData(im,0,0);return c}
+
+const local={save:async({filename,data})=>{const blob=data instanceof Blob?data:new Blob([data]);
+  if(coarse&&/\.jpe?g$/i.test(filename)&&navigator.canShare){const f=new File([blob],filename,{type:'image/jpeg'});
+    if(navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return {status:'saved'}}catch(e){if(e&&e.name==='AbortError')throw {code:'declined'}}}}
+  const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=filename;a.style.display='none';document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(u),60000);return {status:'saved'}}};
+const C=window.claude;dl=local;if(C&&C.use)C.use('downloads').then(d=>{if(d)dl=d;upd()}).catch(()=>{});
+if(coarse)$('size').value='3000';
+$('dmood').open=!narrow;$('dsave').open=!narrow;
+syncCtl();upd();
+let saved=null;try{saved=JSON.parse(localStorage.getItem('mtl.master'))}catch(e){}
+if(saved&&saved.st&&Array.isArray(saved.pal)&&saved.pal.length){master=saved;$('msrc').textContent='Master: the look you set last time.';renderMaster()}
+else setMaster(scene({sky:['#2d1b4e','#ff9a4a'],sun:'#ffe0a0',hills:['#8a3b4a','#5a2440','#2a1028'],water:['#e0794a','#3a1a35']}),'Sample scene. Tap the photo to set your own master.');
+addTarget(scene({sky:['#3d7fd0','#d4ecf8'],sun:'#ffffff',hills:['#7fae6a','#4f8a4e','#2f5f3a'],water:['#7fb6d8','#2e5f86']}),'Sample: midday lake',true);
+select(0);prog('Sample shown. Add your own photos to start.');
+}
+</script>
+</body>
+</html>
