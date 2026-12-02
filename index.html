@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Match the Look</title>
+<title>Match the Vibes</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -78,6 +78,12 @@ details[open]>summary::after{transform:rotate(-135deg)}
 .fxhead output{font-size:13px;color:var(--mute)}
 .fxgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:8px;overflow-y:auto;flex:1 1 auto;min-height:150px;padding:2px}
 .fxt{display:grid;gap:4px;padding:4px;border:2px solid transparent;border-radius:10px;background:var(--well);color:var(--ink);font:500 13px/1.2 Archivo,sans-serif;cursor:pointer;text-align:center}
+.fxw{position:relative;display:grid}
+.fxw .x{top:3px;right:3px;width:28px;height:28px;font-size:15px}
+.fxadd{display:grid;place-content:center;gap:2px;min-height:120px;border:2px dashed var(--line);border-radius:10px;color:var(--mute);font:500 13px/1.25 Archivo,sans-serif;text-align:center;cursor:pointer;padding:6px}
+.fxadd b{font-size:26px;line-height:1;color:var(--ink);font-weight:500}
+.fxadd:hover{border-color:var(--mute)}
+#lutf:focus-visible+.fxgrid .fxadd{outline:3px solid var(--acc)}
 .fxt canvas{width:100%;aspect-ratio:1;border-radius:6px;display:block;background:#000}
 .fxt span{padding:1px 0 3px}
 .fxt[aria-pressed=true]{border-color:var(--acc)}
@@ -143,7 +149,8 @@ select{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--
   .stagegrid{grid-template-columns:minmax(0,1fr);gap:12px}
   .fxp{height:auto!important}
   .fxgrid{display:flex;flex:none;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;padding:2px 2px 6px}
-  .fxt{flex:none;width:80px;scroll-snap-align:start}
+  .fxw{flex:none;width:80px;scroll-snap-align:start}
+  .fxadd{min-height:0;height:100%}
   .fxscope{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px}
   .desk-only{display:none}
   .mobile-only{display:inline-flex}
@@ -157,7 +164,7 @@ select{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--
 </head>
 <body>
 <header class="band top">
-  <h1>Match the look</h1>
+  <h1>Match the vibes</h1>
   <p>Set one photo as the master look, then select a batch of photos. Each is regraded to the master's palette, light and mood, ready to download together. Everything runs on your device; nothing is uploaded.</p>
 </header>
 
@@ -213,6 +220,7 @@ select{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--
       <div class="fxhead"><h3 id="fxh">Effects</h3><output id="fxname">None</output></div>
       <div class="fxscope" id="fxscope" hidden><span>Apply to</span>
         <div class="seg" role="group" aria-label="Apply effect to"><button type="button" data-s="all">All photos</button><button type="button" data-s="one">This photo</button></div></div>
+      <input type="file" id="lutf" multiple class="sr" aria-label="Add LUT files (.cube)">
       <div class="fxgrid" id="fxgrid" role="group" aria-label="Effects"></div>
       <div class="fxrow" id="fxrow" hidden><label for="fxamt">Effect strength <output id="fxo">100%</output></label><input type="range" id="fxamt" min="0" max="100" value="100"></div>
     </div>
@@ -350,8 +358,8 @@ const FXL=[
  ['sepia','Sepia',{mono:1,con:.06,ch:[[12,250,1],[10,244,1],[8,226,1]],sh:[22,6,-14],hi:[24,12,-14]}]];
 const FX=Object.fromEntries(FXL.map(f=>[f[0],{name:f[1],...f[2]}]));
 let applyAll=true,defFx={id:'none',amt:100};
-try{const f=JSON.parse(localStorage.getItem('mtl.fx'));if(f&&FX[f.id]&&f.amt>=0&&f.amt<=100)defFx=f;applyAll=localStorage.getItem('mtl.fxone')!=='1'}catch(e){}
-function fxer(fx){const F=fx&&FX[fx.id];if(!F||fx.id==='none'||!(fx.amt>0))return null;const k=Math.min(1,Math.max(-.9,F.con||0));
+try{const f=JSON.parse(localStorage.getItem('mtl.fx'));if(f&&(FX[f.id]||String(f.id).startsWith('lut:'))&&f.amt>=0&&f.amt<=100)defFx=f;applyAll=localStorage.getItem('mtl.fxone')!=='1'}catch(e){}
+function fxer(fx){const F=fx&&FX[fx.id];if(!F||fx.id==='none'||!(fx.amt>0))return null;if(F.lut)return lutFn(F.lut,fx.amt/100);const k=Math.min(1,Math.max(-.9,F.con||0));
   const LUT=[0,1,2].map(c=>{const[lo,hi,gm]=F.ch?F.ch[c]:[0,255,1],u=new Float32Array(256);
     for(let v=0;v<256;v++){let x=(v/255)**gm;if(k>0){const s=x*x*(3-2*x);x+=(s-x)*Math.min(1,k*1.6);if(k>.6){const s2=x*x*(3-2*x);x+=(s2-x)*(k-.6)*2}}else if(k<0)x=.5+(x-.5)*(1+k);u[v]=lo+(hi-lo)*Math.min(1,Math.max(0,x))}return u});
   const[L0,L1,L2]=LUT,sat=F.sat??1,mono=!!F.mono,sh=F.sh||[0,0,0],hl=F.hi||[0,0,0],vig=F.vig||0,gr=F.grain||0,a=fx.amt/100,q=v=>v<=0?0:v>=255?255:(v+.5)|0;
@@ -362,7 +370,42 @@ function fxer(fx){const F=fx&&FX[fx.id];if(!F||fx.id==='none'||!(fx.amt>0))retur
     if(gr){const z=(Math.random()-.5)*gr;R+=z;G+=z;B+=z}
     o[i]=r+(R-r)*a;o[i+1]=g+(G-g)*a;o[i+2]=b+(B-b)*a}}
 function applyFx(f,o,W,H){if(!f)return;for(let y=0,i=0;y<H;y++){const v=y/H;for(let x=0;x<W;x++,i+=4)f(o,i,x/W,v)}}
-$('fxgrid').innerHTML=FXL.map(f=>`<button class="fxt" type="button" data-fx="${f[0]}" aria-pressed="false"><canvas width="96" height="96"></canvas><span>${esc(f[1])}</span></button>`).join('');
+function lutFn(L,a){const{n,d,mn,mx,one}=L,N1=n-1,nn=n*n,V=new Float32Array(3),sc=[0,1,2].map(c=>N1/((mx[c]-mn[c])||1));
+  const pos=(v,c)=>{const x=(v/255-mn[c])*sc[c];return x<0?0:x>N1?N1:x};
+  return (o,i)=>{const r=o[i],g=o[i+1],b=o[i+2];
+    if(one){for(let c=0;c<3;c++){const x=pos(o[i+c],c),x0=x|0,x1=x0<N1?x0+1:N1,f=x-x0;V[c]=(d[x0*3+c]*(1-f)+d[x1*3+c]*f)*255}}
+    else{const x=pos(r,0),y=pos(g,1),z=pos(b,2),x0=x|0,y0=y|0,z0=z|0,x1=x0<N1?x0+1:N1,y1=y0<N1?y0+1:N1,z1=z0<N1?z0+1:N1,fx=x-x0,fy=y-y0,fz=z-z0;
+      const p000=(x0+y0*n+z0*nn)*3,p100=(x1+y0*n+z0*nn)*3,p010=(x0+y1*n+z0*nn)*3,p110=(x1+y1*n+z0*nn)*3,p001=(x0+y0*n+z1*nn)*3,p101=(x1+y0*n+z1*nn)*3,p011=(x0+y1*n+z1*nn)*3,p111=(x1+y1*n+z1*nn)*3;
+      for(let c=0;c<3;c++){const c0=(d[p000+c]*(1-fx)+d[p100+c]*fx)*(1-fy)+(d[p010+c]*(1-fx)+d[p110+c]*fx)*fy,c1=(d[p001+c]*(1-fx)+d[p101+c]*fx)*(1-fy)+(d[p011+c]*(1-fx)+d[p111+c]*fx)*fy;V[c]=(c0*(1-fz)+c1*fz)*255}}
+    o[i]=r+(V[0]-r)*a;o[i+1]=g+(V[1]-g)*a;o[i+2]=b+(V[2]-b)*a}}
+function parseCube(txt,fname){let n=0,one=false,title='',mn=[0,0,0],mx=[1,1,1],d=null,k=0;
+  for(const raw of txt.split(/\r?\n/)){const l=raw.trim();if(!l||l[0]==='#')continue;
+    if(/^[\d\-+.]/.test(l)){if(!d)throw 'LUT size line missing';const v=l.split(/\s+/).map(Number);if(v.length<3||!v.slice(0,3).every(Number.isFinite))throw 'bad data line';
+      if(k+3>d.length)throw 'too many data lines';d[k++]=v[0];d[k++]=v[1];d[k++]=v[2];continue}
+    const[key,...rest]=l.split(/\s+/),K=key.toUpperCase();
+    if(K==='TITLE')title=l.slice(5).trim().replace(/^"|"$/g,'');
+    else if(K==='LUT_3D_SIZE'||K==='LUT_1D_SIZE'){n=parseInt(rest[0],10);one=K==='LUT_1D_SIZE';if(!(n>=2&&n<=(one?65536:129)))throw 'unsupported LUT size';d=new Float32Array((one?n:n*n*n)*3)}
+    else if(K==='DOMAIN_MIN'||K==='DOMAIN_MAX'){const v=rest.slice(0,3).map(Number);if(v.length===3&&v.every(Number.isFinite))(K==='DOMAIN_MIN'?mn=v:mx=v)}}
+  if(!d||k!==d.length)throw 'incomplete LUT';
+  return {name:(title||fname.replace(/\.[^.]+$/,'')).slice(0,40)||'My LUT',n,one,mn,mx,d}}
+let luts=[];
+function lutSave(){try{localStorage.setItem('mtl.luts',JSON.stringify(luts.map(l=>{const q=new Uint16Array(l.d.length);for(let i=0;i<q.length;i++)q[i]=Math.max(0,Math.min(65535,Math.round(l.d[i]*65535)));
+  const u=new Uint8Array(q.buffer);let b='';for(let i=0;i<u.length;i+=32768)b+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return {id:l.id,name:l.name,n:l.n,one:l.one,mn:l.mn,mx:l.mx,b64:btoa(b)}})));return true}catch(e){return false}}
+try{for(const l of JSON.parse(localStorage.getItem('mtl.luts')||'[]')){const u=Uint8Array.from(atob(l.b64),c=>c.charCodeAt(0)),q=new Uint16Array(u.buffer),d=new Float32Array(q.length);
+  for(let i=0;i<q.length;i++)d[i]=q[i]/65535;if(d.length===(l.one?l.n:l.n**3)*3)luts.push({...l,d})}}catch(e){luts=[]}
+function regLuts(){for(const k of Object.keys(FX))if(k.startsWith('lut:'))delete FX[k];luts.forEach(l=>FX[l.id]={name:l.name,lut:l})}
+function tiles(){regLuts();if(!FX[defFx.id])defFx={id:"none",amt:100};const all=[...FXL.map(f=>[f[0],f[1],0]),...luts.map(l=>[l.id,l.name,1])];
+  $('fxgrid').innerHTML=all.map(([id,nm,u])=>`<div class="fxw"><button class="fxt" type="button" data-fx="${esc(id)}" aria-pressed="false"><canvas width="96" height="96"></canvas><span>${esc(nm)}</span></button>${u?`<button class="x" type="button" data-rm="${esc(id)}" aria-label="Remove ${esc(nm)}">×</button>`:''}</div>`).join('')
+    +`<label class="fxadd fxw" for="lutf"><b>+</b>Add LUT<br>(.cube)</label>`;if(typeof syncFx==='function'&&targets)syncFx();clearTimeout(thT);thT=setTimeout(thumbs,60)}
+let thT=0;tiles();
+$('lutf').addEventListener('change',async e=>{const fs=[...e.target.files];e.target.value='';let ok=0,last=null,err='';
+  for(const f of fs){try{if(f.size>40e6)throw 'file is too large';const l=parseCube(await f.text(),f.name);l.id='lut:'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);luts.push(l);ok++;last=l.id}catch(x){err=f.name+': '+(typeof x==='string'?x:'not a .cube LUT')}}
+  if(!ok){prog(err||'No LUT added');return}
+  const kept=lutSave();tiles();if(targets[cur])setFx(last,100);
+  prog(`${ok} LUT${ok>1?'s':''} added`+(err?`; skipped ${err}`:'')+(kept?'':'. Too large to remember after you close this page.'))});
+$('fxgrid').addEventListener('click',e=>{const x=e.target.closest('[data-rm]');if(!x)return;e.stopPropagation();const id=x.dataset.rm;
+  luts=luts.filter(l=>l.id!==id);targets.forEach(t=>{if(t.fx.id===id)t.fx={id:'none',amt:100}});if(defFx.id===id)defFx={id:'none',amt:100};
+  lutSave();keepFx();tiles();strip();unready();sched();prog('LUT removed')},true);
 function curFx(){const t=targets[cur];return t?t.fx:defFx}
 function syncFx(){const f=curFx(),many=targets.length>1;$('fxp').hidden=!targets.length;document.querySelector('.stagegrid').classList.toggle('solo',!targets.length);
   document.querySelectorAll('.fxt').forEach(b=>b.setAttribute('aria-pressed',b.dataset.fx===f.id?'true':'false'));
@@ -375,7 +418,6 @@ $('fxgrid').addEventListener('click',e=>{const b=e.target.closest('.fxt');if(!b)
 $('fxamt').addEventListener('input',e=>{const f=curFx();setFx(f.id,+e.target.value)});
 document.querySelectorAll('[data-s]').forEach(b=>b.addEventListener('click',()=>{applyAll=b.dataset.s==='all';
   if(applyAll&&targets[cur])setFx(targets[cur].fx.id,targets[cur].fx.amt);else{keepFx();syncFx()}}));
-let thT=0;
 const fro=new ResizeObserver(()=>{const h=document.querySelector('.viewwrap').offsetHeight;$('fxp').style.height=Math.max(h,440)+'px'});fro.observe(document.querySelector('.viewwrap'));
 function thumbs(){if(!pv)return;if(!pv.sq){const s=pv.t.src,w=s.naturalWidth||s.width,h=s.naturalHeight||s.height,m=Math.min(w,h),c=document.createElement('canvas');c.width=c.height=96;
     const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(s,(w-m)/2,(h-m)/2,m,m,0,0,96,96);pv.sq=toLab(x.getImageData(0,0,96,96))}
