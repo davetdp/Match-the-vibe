@@ -32,6 +32,8 @@ h2{font-size:20px;margin:0;font-weight:700}
 .btn:hover{border-color:var(--mute)}
 .btn.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
 .btn.ghost{border-color:transparent;color:var(--mute);padding:0 10px}
+.btn[hidden],.fxp[hidden]{display:none}
+.stagegrid.solo{grid-template-columns:minmax(0,1fr)}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .btn.go{background:#1f8a4c;border-color:#1f8a4c;animation:go 1.2s ease-in-out infinite alternate}
 @keyframes go{to{box-shadow:0 0 0 6px rgb(31 138 76/.25)}}
@@ -39,7 +41,12 @@ h2{font-size:20px;margin:0;font-weight:700}
 .mtop{display:grid;gap:12px}
 .mimg{display:block;position:relative;border-radius:10px;overflow:hidden;background:var(--well);aspect-ratio:3/2;cursor:pointer}
 .mimg img{width:100%;height:100%;object-fit:cover;display:block}
-.mimg span{position:absolute;inset:auto 8px 8px auto;background:rgb(0 0 0/.6);color:#fff;font-size:13px;padding:3px 9px;border-radius:6px}
+.mimg .mempty{display:none}
+#mcard.none .mimg img,#mcard.none .mimg .rep,#mcard.none .mrest{display:none}
+#mcard.none .mimg{aspect-ratio:auto;min-height:150px;border:2px dashed var(--line);background:transparent}
+#mcard.none .mimg .mempty{display:grid;place-content:center;gap:4px;position:static;inset:auto;min-height:146px;padding:16px;background:none;color:var(--ink);text-align:center;font-size:17px;font-weight:700;border-radius:0}
+.mempty small{font-size:14px;font-weight:400;color:var(--mute)}
+.mimg .rep{position:absolute;inset:auto 8px 8px auto;background:rgb(0 0 0/.6);color:#fff;font-size:13px;padding:3px 9px;border-radius:6px}
 .lookname{font-size:28px;font-weight:800;line-height:1.1;margin:0 0 8px;letter-spacing:-.01em}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
 .tags li{font-size:13px;border:1px solid var(--line);border-radius:99px;padding:2px 10px}
@@ -127,7 +134,8 @@ select{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--
   .card{padding:14px;border-radius:12px}
   .mtop{grid-template-columns:104px minmax(0,1fr);align-items:center}
   .mimg{aspect-ratio:1}
-  .mimg span{inset:auto 4px 4px 4px;text-align:center;font-size:12px;padding:2px 4px}
+  #mcard.none .mtop{grid-template-columns:minmax(0,1fr)}
+  .mimg .rep{inset:auto 4px 4px 4px;text-align:center;font-size:12px;padding:2px 4px}
   .lookname{font-size:22px;margin-bottom:6px}
   .tags li{font-size:12px;padding:1px 8px}
   .ctrls{grid-template-columns:minmax(0,1fr)}
@@ -157,19 +165,19 @@ select{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--
   <section class="card" id="mcard" aria-labelledby="mh">
     <div class="chead">
       <h2 id="mh">Master look</h2>
-      <label class="btn" for="mf">Replace</label>
+      <label class="btn" for="mf" id="mrep">Replace</label>
       <input type="file" id="mf" accept="image/*" class="sr">
     </div>
     <div class="mtop">
-      <label class="mimg" for="mf"><img id="mthumb" alt="Master photo"><span>Tap to replace</span></label>
-      <div>
+      <label class="mimg" for="mf"><img id="mthumb" alt="Master photo"><span class="rep">Tap to replace</span><span class="mempty">Select a master photo<small>The photo whose colours and mood you want to copy</small></span></label>
+      <div class="mrest">
         <p class="lookname" id="lname">Reading…</p>
         <ul class="tags" id="tags"></ul>
       </div>
     </div>
-    <div class="pbar" id="pbar" aria-hidden="true"></div>
+    <div class="pbar mrest" id="pbar" aria-hidden="true"></div>
     <p class="note" id="msrc"></p>
-    <details id="dmood">
+    <details id="dmood" class="mrest">
       <summary>Palette and mood readings</summary>
       <ul class="sw" id="sw" aria-label="Master palette"></ul>
       <div id="meters"></div>
@@ -303,7 +311,7 @@ function vibe(st,pal){const[L,a,b]=st.mu,sL=st.sd[0],C=st.C,t=[];
 const MET=[['Brightness',s=>s.mu[0],0,100,v=>v.toFixed(0)],['Contrast',s=>s.sd[0],0,35,v=>v.toFixed(0)],['Saturation',s=>s.C,0,50,v=>v.toFixed(0)],
   ['Warmth',s=>s.mu[2],-20,30,v=>(v>0?'+':'')+v.toFixed(0)],['Tint',s=>s.mu[1],-15,30,v=>(v>0?'+':'')+v.toFixed(0)]];
 const pc=(v,lo,hi)=>Math.max(0,Math.min(100,(v-lo)/(hi-lo)*100)).toFixed(1);
-function meters(before,after){$('meters').innerHTML=MET.map(([n,f,lo,hi,fm])=>`<div class="m"><span>${n}</span><div class="tr"><b style="width:${pc(f(master.st),lo,hi)}%"></b>${before?`<em class="r" style="left:${pc(f(before),lo,hi)}%"></em>`:''}${after?`<em class="d" style="left:${pc(f(after),lo,hi)}%"></em>`:''}</div><span class="mv">${fm(f(master.st))}</span></div>`).join('')}
+function meters(before,after){if(!master){$('meters').innerHTML='';return}$('meters').innerHTML=MET.map(([n,f,lo,hi,fm])=>`<div class="m"><span>${n}</span><div class="tr"><b style="width:${pc(f(master.st),lo,hi)}%"></b>${before?`<em class="r" style="left:${pc(f(before),lo,hi)}%"></em>`:''}${after?`<em class="d" style="left:${pc(f(after),lo,hi)}%"></em>`:''}</div><span class="mv">${fm(f(master.st))}</span></div>`).join('')}
 
 let master=null,targets=[],cur=-1,pv=null,dl=null,raf=0,busy=false,ready=null;
 const PRE={subtle:{tone:50,col:60,pull:0,mix:100},match:{tone:85,col:100,pull:20,mix:100},strong:{tone:100,col:100,pull:55,mix:100}};
@@ -317,7 +325,7 @@ CT.forEach(([k])=>$('r-'+k).addEventListener('input',e=>{prm[k]=+e.target.value;
 document.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>{prm={...PRE[b.dataset.p]};syncCtl();keep();unready();sched()}));
 function keep(){try{localStorage.setItem('mtl.prm',JSON.stringify(prm))}catch(e){}}
 
-function grader(S){const M=master.st,P=prm,f=(c,amt)=>{const r=Math.min(2.5,Math.max(.4,M.sd[c]/Math.max(S.sd[c],.5)));return [1+amt*(r-1),S.mu[c],S.mu[c]+amt*(M.mu[c]-S.mu[c])]};
+function grader(S){if(!master)return (L,a,b)=>{T[0]=L;T[1]=a;T[2]=b};const M=master.st,P=prm,f=(c,amt)=>{const r=Math.min(2.5,Math.max(.4,M.sd[c]/Math.max(S.sd[c],.5)));return [1+amt*(r-1),S.mu[c],S.mu[c]+amt*(M.mu[c]-S.mu[c])]};
   const[rL,l0,l1]=f(0,P.tone/100),[rA,a0,a1]=f(1,P.col/100),[rB,b0,b1]=f(2,P.col/100),pull=P.pull/100,mix=P.mix/100;
   const pal=master.pal,K=pal.length,PL=pal.map(p=>p.L),PA=pal.map(p=>p.a),PB=pal.map(p=>p.b);
   return (L,a,b)=>{let l=(L-l0)*rL+l1,x=(a-a0)*rA+a1,y=(b-b0)*rB+b1;
@@ -356,7 +364,7 @@ function fxer(fx){const F=fx&&FX[fx.id];if(!F||fx.id==='none'||!(fx.amt>0))retur
 function applyFx(f,o,W,H){if(!f)return;for(let y=0,i=0;y<H;y++){const v=y/H;for(let x=0;x<W;x++,i+=4)f(o,i,x/W,v)}}
 $('fxgrid').innerHTML=FXL.map(f=>`<button class="fxt" type="button" data-fx="${f[0]}" aria-pressed="false"><canvas width="96" height="96"></canvas><span>${esc(f[1])}</span></button>`).join('');
 function curFx(){const t=targets[cur];return t?t.fx:defFx}
-function syncFx(){const f=curFx(),many=targets.length>1;
+function syncFx(){const f=curFx(),many=targets.length>1;$('fxp').hidden=!targets.length;document.querySelector('.stagegrid').classList.toggle('solo',!targets.length);
   document.querySelectorAll('.fxt').forEach(b=>b.setAttribute('aria-pressed',b.dataset.fx===f.id?'true':'false'));
   $('fxname').textContent=FX[f.id].name+(f.id!=='none'&&f.amt<100?' · '+f.amt+'%':'');$('fxrow').hidden=f.id==='none';$('fxamt').value=f.amt;$('fxo').textContent=f.amt+'%';
   $('fxscope').hidden=!many;document.querySelectorAll('[data-s]').forEach(b=>b.classList.toggle('on',(b.dataset.s==='all')===applyAll))}
@@ -375,18 +383,18 @@ function thumbs(){if(!pv)return;if(!pv.sq){const s=pv.t.src,w=s.naturalWidth||s.
   for(let i=0;i<n;i++){g(L[i],A[i],B[i]);rgb(T[0],T[1],T[2],base,4*i);base[4*i+3]=255}
   document.querySelectorAll('.fxt').forEach(b=>{const im=new ImageData(new Uint8ClampedArray(base),96,96);applyFx(fxer({id:b.dataset.fx,amt:100}),im.data,96,96);b.querySelector('canvas').getContext('2d').putImageData(im,0,0)})}
 function sched(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;render()})}
-function render(){if(!master)return;if(!pv){meters(null,null);$('reads').textContent='';return}
+function render(){if(!pv){meters(null,null);$('reads').textContent='';return}
   const t=pv.t,g=grader(t.st),o=pv.out.data,{n,L,A,B}=pv.lb,aL=[],aA=[],aB=[];
   for(let i=0;i<n;i++){g(L[i],A[i],B[i]);rgb(T[0],T[1],T[2],o,4*i);o[4*i+3]=255;if(i%7===0){aL.push(T[0]);aA.push(T[1]);aB.push(T[2])}}
   applyFx(fxer(t.fx),o,pv.out.width,pv.out.height);$('cA').getContext('2d').putImageData(pv.out,0,0);clearTimeout(thT);thT=setTimeout(thumbs,140);
   meters(t.st,stats(aL,aA,aB,aL.length));
-  $('reads').innerHTML=`<b>${esc(t.name)}</b> read as ${esc(vibe(t.st,t.pal).name)}; now matched to ${esc(master.name)}.`}
+  $('reads').innerHTML=master?`<b>${esc(t.name)}</b> read as ${esc(vibe(t.st,t.pal).name)}; now matched to ${esc(master.name)}.`:`<b>${esc(t.name)}</b> reads as ${esc(vibe(t.st,t.pal).name)}. Select a master photo to apply its look.`}
 
-function renderMaster(){const v=vibe(master.st,master.pal);master.name=v.name;$('mthumb').src=master.thumb||'';
+function renderMaster(){$('mcard').classList.toggle('none',!master);$('mrep').textContent=master?'Replace':'Choose';if(!master){$('msrc').textContent='';upd();render();return}const v=vibe(master.st,master.pal);master.name=v.name;$('mthumb').src=master.thumb||'';
   $('lname').textContent=v.name;$('tags').innerHTML=v.tags.map(t=>`<li>${esc(t)}</li>`).join('');
   $('pbar').innerHTML=master.pal.map(p=>`<i style="flex:${p.s.toFixed(4)};background:${p.hex}"></i>`).join('');
   $('sw').innerHTML=master.pal.map(p=>`<li><i style="background:${p.hex}"></i>${p.hex}<span class="n">${Math.round(p.s*100)}%</span></li>`).join('');
-  try{localStorage.setItem('mtl.master',JSON.stringify(master))}catch(e){}
+  try{localStorage.setItem('mtl.master2',JSON.stringify(master))}catch(e){}
   unready();render()}
 function setMaster(src,note){const a=analyze(src);master={st:a.st,pal:a.pal,thumb:px(src,480).c.toDataURL('image/jpeg',.85)};$('msrc').textContent=note;renderMaster()}
 
@@ -414,7 +422,7 @@ async function addFiles(fs){fs=fs.filter(f=>f.type.startsWith('image/'));if(!fs.
   ready=null;if(targets.every(t=>t.sample))targets=[];const first=targets.length;let bad=0;busy=true;upd();
   for(let k=0;k<fs.length;k++){prog(`Adding ${k+1} of ${fs.length}…`,k/fs.length);await tick();
     try{addTarget(await loadImg(fs[k]),fs[k].name,false)}catch(e){bad++}}
-  busy=false;pv=null;select(first);prog(bad?`${bad} file${bad>1?'s':''} could not be read`:`${fs.length-bad} added. Ready to download.`)}
+  busy=false;pv=null;select(first);prog(bad?`${bad} file${bad>1?'s':''} could not be read`:`${fs.length-bad} added. `+(master?'Ready to download.':'Now choose a master photo.'))}
 async function masterFile(f){if(!f||!f.type.startsWith('image/'))return;try{setMaster(await loadImg(f),'Master: '+f.name);pv&&render()}catch(e){prog('Could not read that image')}}
 
 $('tf').addEventListener('change',e=>{const fs=[...e.target.files];e.target.value='';addFiles(fs)});
@@ -428,7 +436,7 @@ $('cB').style.clipPath='inset(0 50% 0 0)';
 
 function prog(msg,f){const d=$('dstat');d.textContent='';if(!msg)return;const s=document.createElement('span');s.textContent=msg;d.append(s);
   if(f!=null){const p=document.createElement('div');p.className='prog';const i=document.createElement('i');i.style.width=(f*100).toFixed(1)+'%';p.append(i);d.append(p)}}
-function upd(){const ok=!!dl&&targets.length>0&&!busy;for(const id of['saveall','saveone','savezip'])$(id).disabled=!ok;$('savelook').disabled=!dl;
+function upd(){const ok=!!dl&&targets.length>0&&!busy;for(const id of['saveall','saveone','savezip'])$(id).disabled=!ok;$('savelook').disabled=!dl||!master;$('copy').disabled=!master;
   $('saveall').title=dl?'':'Downloads are not available in this view'}
 
 const CRC=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;CRC[n]=c>>>0}
@@ -476,16 +484,6 @@ $('lf').addEventListener('change',async e=>{const f=e.target.files[0];e.target.v
     if(j.fx&&FX[j.fx.id]&&+j.fx.amt>=0&&+j.fx.amt<=100){defFx={id:j.fx.id,amt:+j.fx.amt};targets.forEach(x=>x.fx={...defFx});keepFx();strip()}
     $('msrc').textContent='Master: loaded from '+f.name;renderMaster();prog('Look loaded')}catch(err){prog('That file is not a saved look')}});
 
-function scene(t,W=960,H=640){const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
-  let g=x.createLinearGradient(0,0,0,H*.66);g.addColorStop(0,t.sky[0]);g.addColorStop(1,t.sky[1]);x.fillStyle=g;x.fillRect(0,0,W,H);
-  g=x.createRadialGradient(W*.64,H*.5,0,W*.64,H*.5,W*.4);g.addColorStop(0,t.sun+'cc');g.addColorStop(1,t.sun+'00');x.fillStyle=g;x.fillRect(0,0,W,H);
-  x.fillStyle=t.sun;x.beginPath();x.arc(W*.64,H*.5,W*.045,0,7);x.fill();
-  t.hills.forEach((col,k)=>{x.fillStyle=col;x.beginPath();x.moveTo(0,H*.72);
-    for(let i=0;i<=W;i+=8)x.lineTo(i,H*(.5+k*.065)-Math.sin(i/W*(4+k*2.3)+k*1.7)*H*(.07-k*.012)-Math.sin(i/W*17+k)*H*.012);x.lineTo(W,H*.72);x.fill()});
-  g=x.createLinearGradient(0,H*.7,0,H);g.addColorStop(0,t.water[0]);g.addColorStop(1,t.water[1]);x.fillStyle=g;x.fillRect(0,H*.7,W,H*.3);
-  x.fillStyle=t.sun+'55';for(let k=0;k<14;k++){const w=W*(.11-k*.006);x.fillRect(W*.64-w/2+Math.sin(k*2.1)*12,H*.72+k*H*.018,w,H*.006)}
-  x.fillStyle=t.hills[2];x.beginPath();x.moveTo(0,H);x.lineTo(0,H*.82);x.quadraticCurveTo(W*.18,H*.8,W*.34,H*.93);x.lineTo(W*.4,H);x.fill();
-  const im=x.getImageData(0,0,W,H),d=im.data;for(let i=0;i<d.length;i+=4){const z=(Math.random()-.5)*12;d[i]+=z;d[i+1]+=z;d[i+2]+=z}x.putImageData(im,0,0);return c}
 
 const local={save:async({filename,data})=>{const blob=data instanceof Blob?data:new Blob([data]);
   const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=filename;a.style.display='none';document.body.append(a);a.click();a.remove();
@@ -494,11 +492,9 @@ const C=window.claude;dl=local;if(C&&C.use)C.use('downloads').then(d=>{if(d)dl=d
 if(coarse)$('size').value='3000';
 $('dmood').open=!narrow;
 syncCtl();upd();
-let saved=null;try{saved=JSON.parse(localStorage.getItem('mtl.master'))}catch(e){}
-if(saved&&saved.st&&Array.isArray(saved.pal)&&saved.pal.length){master=saved;$('msrc').textContent='Master: the look you set last time.';renderMaster()}
-else setMaster(scene({sky:['#2d1b4e','#ff9a4a'],sun:'#ffe0a0',hills:['#8a3b4a','#5a2440','#2a1028'],water:['#e0794a','#3a1a35']}),'Sample scene. Tap the photo to set your own master.');
-addTarget(scene({sky:['#3d7fd0','#d4ecf8'],sun:'#ffffff',hills:['#7fae6a','#4f8a4e','#2f5f3a'],water:['#7fb6d8','#2e5f86']}),'Sample: midday lake',true);
-select(0);prog('Sample shown. Add your own photos to start.');
+let saved=null;try{saved=JSON.parse(localStorage.getItem('mtl.master2'))}catch(e){}
+if(saved&&saved.st&&Array.isArray(saved.pal)&&saved.pal.length){master=saved;renderMaster();$('msrc').textContent='Master: the look you set last time.'}else renderMaster();
+select(-1);prog(master?'Select photos to apply the look.':'Start by choosing a master photo.');
 }
 </script>
 </body>
