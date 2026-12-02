@@ -33,6 +33,8 @@ h2{font-size:20px;margin:0;font-weight:700}
 .btn.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
 .btn.ghost{border-color:transparent;color:var(--mute);padding:0 10px}
 .btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.go{background:#1f8a4c;border-color:#1f8a4c;animation:go 1.2s ease-in-out infinite alternate}
+@keyframes go{to{box-shadow:0 0 0 6px rgb(31 138 76/.25)}}
 .btn:focus-visible,.strip button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible+.btn{outline:3px solid var(--acc);outline-offset:2px}
 .mtop{display:grid;gap:12px}
 .mimg{display:block;position:relative;border-radius:10px;overflow:hidden;background:var(--well);aspect-ratio:3/2;cursor:pointer}
@@ -118,7 +120,7 @@ select{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--
   .dstat{grid-column:1/-1;flex:none}
   .dock .btn{width:100%;min-height:48px}
 }
-@media(prefers-reduced-motion:reduce){.tr em,.prog i,summary::after{transition:none}}
+@media(prefers-reduced-motion:reduce){.btn.go{animation:none}.tr em,.prog i,summary::after{transition:none}}
 </style>
 </head>
 <body>
@@ -197,10 +199,10 @@ select{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--
         </select>
       </div>
       <div class="row">
-        <button class="btn" id="saveone" type="button">Save this photo</button>
-        <button class="btn" id="saveeach" type="button">Save one by one</button>
+        <button class="btn" id="saveone" type="button">Save this photo only</button>
+        <button class="btn" id="savezip" type="button">Download as .zip</button>
       </div>
-      <p class="note">Download all gives one .zip file. On iPhone, Save one by one opens the share sheet for each photo so you can tap Save Image straight to Photos.</p>
+      <p class="note">On iPhone and Android, Save to Photos works in two taps: the first prepares the photos, the second opens the share sheet. Choose <b>Save Images</b> to add them to Photos. Download as .zip saves one file to Files instead.</p>
     </details>
 
     <div class="dock" id="dock">
@@ -270,7 +272,7 @@ const MET=[['Brightness',s=>s.mu[0],0,100,v=>v.toFixed(0)],['Contrast',s=>s.sd[0
 const pc=(v,lo,hi)=>Math.max(0,Math.min(100,(v-lo)/(hi-lo)*100)).toFixed(1);
 function meters(before,after){$('meters').innerHTML=MET.map(([n,f,lo,hi,fm])=>`<div class="m"><span>${n}</span><div class="tr"><b style="width:${pc(f(master.st),lo,hi)}%"></b>${before?`<em class="r" style="left:${pc(f(before),lo,hi)}%"></em>`:''}${after?`<em class="d" style="left:${pc(f(after),lo,hi)}%"></em>`:''}</div><span class="mv">${fm(f(master.st))}</span></div>`).join('')}
 
-let master=null,targets=[],cur=-1,pv=null,dl=null,raf=0,busy=false;
+let master=null,targets=[],cur=-1,pv=null,dl=null,raf=0,busy=false,ready=null;
 const PRE={subtle:{tone:50,col:60,pull:0,mix:100},match:{tone:85,col:100,pull:20,mix:100},strong:{tone:100,col:100,pull:55,mix:100}};
 const CT=[['tone','Tone match','Lightness and contrast'],['col','Colour match','White balance and saturation'],['pull','Palette pull','Snap colours toward the master palette'],['mix','Overall mix','Blend with the original']];
 let prm={...PRE.match};
@@ -278,8 +280,8 @@ try{const s=JSON.parse(localStorage.getItem('mtl.prm'));if(s&&CT.every(([k])=>ty
 $('ctrls').innerHTML=CT.map(([k,n,h])=>`<div class="ctl"><label for="r-${k}">${n}<output id="o-${k}"></output></label><input type="range" id="r-${k}" min="0" max="100"><small>${h}</small></div>`).join('');
 function syncCtl(){CT.forEach(([k])=>{$('r-'+k).value=prm[k];$('o-'+k).textContent=prm[k]+'%'});
   document.querySelectorAll('[data-p]').forEach(b=>{const p=PRE[b.dataset.p];b.classList.toggle('on',CT.every(([k])=>p[k]===prm[k]))})}
-CT.forEach(([k])=>$('r-'+k).addEventListener('input',e=>{prm[k]=+e.target.value;syncCtl();keep();sched()}));
-document.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>{prm={...PRE[b.dataset.p]};syncCtl();keep();sched()}));
+CT.forEach(([k])=>$('r-'+k).addEventListener('input',e=>{prm[k]=+e.target.value;syncCtl();keep();unready();sched()}));
+document.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>{prm={...PRE[b.dataset.p]};syncCtl();keep();unready();sched()}));
 function keep(){try{localStorage.setItem('mtl.prm',JSON.stringify(prm))}catch(e){}}
 
 function grader(S){const M=master.st,P=prm,f=(c,amt)=>{const r=Math.min(2.5,Math.max(.4,M.sd[c]/Math.max(S.sd[c],.5)));return [1+amt*(r-1),S.mu[c],S.mu[c]+amt*(M.mu[c]-S.mu[c])]};
@@ -304,7 +306,7 @@ function renderMaster(){const v=vibe(master.st,master.pal);master.name=v.name;$(
   $('pbar').innerHTML=master.pal.map(p=>`<i style="flex:${p.s.toFixed(4)};background:${p.hex}"></i>`).join('');
   $('sw').innerHTML=master.pal.map(p=>`<li><i style="background:${p.hex}"></i>${p.hex}<span class="n">${Math.round(p.s*100)}%</span></li>`).join('');
   try{localStorage.setItem('mtl.master',JSON.stringify(master))}catch(e){}
-  render()}
+  unready();render()}
 function setMaster(src,note){const a=analyze(src);master={st:a.st,pal:a.pal,thumb:px(src,480).c.toDataURL('image/jpeg',.85)};$('msrc').textContent=note;renderMaster()}
 
 function addTarget(src,name,sample){const a=analyze(src);
@@ -320,13 +322,15 @@ function strip(){const s=$('strip');s.textContent='';
     const b=document.createElement('button');b.type='button';b.className='th'+(k===cur?' on':'');b.setAttribute('aria-label','Show '+t.name);b.title=t.name;
     const im=document.createElement('img');im.src=t.thumb;im.alt='';b.append(im);b.onclick=()=>select(k);
     const x=document.createElement('button');x.type='button';x.className='x';x.textContent='×';x.setAttribute('aria-label','Remove '+t.name);
-    x.onclick=()=>{if(busy)return;targets.splice(k,1);select(k<cur?cur-1:cur)};w.append(b,x);s.append(w)});
+    x.onclick=()=>{if(busy)return;ready=null;targets.splice(k,1);select(k<cur?cur-1:cur)};w.append(b,x);s.append(w)});
   const on=s.querySelector('.th.on');if(on){const w=on.parentNode;if(w.offsetLeft<s.scrollLeft||w.offsetLeft+w.offsetWidth>s.scrollLeft+s.clientWidth)s.scrollLeft=w.offsetLeft-8}
   const n=targets.length;$('cnt').textContent=n?`${n} photo${n>1?'s':''}`:'';$('clear').hidden=!n;
-  $('saveall').textContent=n>1?`Download all (${n})`:'Download'}
+  const b=$('saveall');b.classList.toggle('go',!!ready);b.textContent=ready?`Tap to save ${ready.length} to Photos`:phoneShare()?`Save to Photos (${n})`:n>1?`Download all (${n})`:'Download'}
+function unready(){if(ready){ready=null;strip();prog('Settings changed. Tap Save to Photos again.')}}
+function phoneShare(){try{return dl===local&&coarse&&!!navigator.canShare&&navigator.canShare({files:[new File(['x'],'t.jpg',{type:'image/jpeg'})]})}catch(e){return false}}
 function loadImg(f){return new Promise((res,rej)=>{const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>res(im);im.onerror=rej;im.src=u})}
 async function addFiles(fs){fs=fs.filter(f=>f.type.startsWith('image/'));if(!fs.length||busy)return;
-  if(targets.every(t=>t.sample))targets=[];const first=targets.length;let bad=0;busy=true;upd();
+  ready=null;if(targets.every(t=>t.sample))targets=[];const first=targets.length;let bad=0;busy=true;upd();
   for(let k=0;k<fs.length;k++){prog(`Adding ${k+1} of ${fs.length}…`,k/fs.length);await tick();
     try{addTarget(await loadImg(fs[k]),fs[k].name,false)}catch(e){bad++}}
   busy=false;pv=null;select(first);prog(bad?`${bad} file${bad>1?'s':''} could not be read`:`${fs.length-bad} added. Ready to download.`)}
@@ -334,7 +338,7 @@ async function masterFile(f){if(!f||!f.type.startsWith('image/'))return;try{setM
 
 $('tf').addEventListener('change',e=>{const fs=[...e.target.files];e.target.value='';addFiles(fs)});
 $('mf').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';masterFile(f)});
-$('clear').addEventListener('click',()=>{if(busy)return;targets=[];select(-1);prog('')});
+$('clear').addEventListener('click',()=>{if(busy)return;ready=null;targets=[];select(-1);prog('')});
 for(const[id,fn]of[['mcard',fs=>masterFile(fs[0])],['scard',addFiles]]){const el=$(id);
   el.addEventListener('dragover',e=>{e.preventDefault();el.classList.add('over')});el.addEventListener('dragleave',()=>el.classList.remove('over'));
   el.addEventListener('drop',e=>{e.preventDefault();el.classList.remove('over');fn([...e.dataTransfer.files])})}
@@ -343,8 +347,8 @@ $('cB').style.clipPath='inset(0 50% 0 0)';
 
 function prog(msg,f){const d=$('dstat');d.textContent='';if(!msg)return;const s=document.createElement('span');s.textContent=msg;d.append(s);
   if(f!=null){const p=document.createElement('div');p.className='prog';const i=document.createElement('i');i.style.width=(f*100).toFixed(1)+'%';p.append(i);d.append(p)}}
-function upd(){const ok=!!dl&&targets.length>0&&!busy;for(const id of['saveall','saveone','saveeach'])$(id).disabled=!ok;$('savelook').disabled=!dl;
-  $('saveeach').disabled=!ok||targets.length<2;$('saveall').title=dl?'':'Downloads are not available in this view'}
+function upd(){const ok=!!dl&&targets.length>0&&!busy;for(const id of['saveall','saveone','savezip'])$(id).disabled=!ok;$('savelook').disabled=!dl;
+  $('saveall').title=dl?'':'Downloads are not available in this view'}
 
 const CRC=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;CRC[n]=c>>>0}
 const crc=u=>{let c=~0;for(let i=0;i<u.length;i++)c=CRC[(c^u[i])&255]^(c>>>8);return (~c)>>>0};
@@ -365,14 +369,22 @@ async function full(t){const v=$('size').value,F=px(t.src,v==='full'?8000:+v,16e
   F.c.getContext('2d').putImageData(F.d,0,0);const b=await new Promise(r=>F.c.toBlob(r,'image/jpeg',.92));F.c.width=0;if(!b)throw {code:'render'};return b}
 function why(e){return e&&e.code==='declined'?'Download cancelled':e&&e.code==='rate_limited'?'A save prompt is already open':e&&e.code==='render'?'This photo is too large for this device; try a smaller size':'Could not save here'}
 async function run(fn){if(busy||!dl)return;busy=true;upd();try{await fn()}catch(e){prog(why(e))}busy=false;upd()}
-$('saveall').addEventListener('click',()=>run(async()=>{const n=targets.length,nm=names(),files=[];
+function zipAll(){return run(async()=>{const n=targets.length,nm=names(),files=[];
   if(n===1){prog('Rendering…',0);await tick();await dl.save({filename:nm[0],data:await full(targets[0])});prog('Saved 1 photo');return}
   for(let k=0;k<n;k++){prog(`Processing ${k+1} of ${n}…`,k/n);await tick();files.push({name:nm[k],data:new Uint8Array(await (await full(targets[k])).arrayBuffer())})}
-  prog('Packing zip…',1);await tick();await dl.save({filename:`matched-photos-${n}.zip`,data:zip(files)});prog(`Downloaded ${n} photos as one zip`)}));
-$('saveone').addEventListener('click',()=>run(async()=>{const t=targets[cur];prog('Rendering…',0);await tick();await dl.save({filename:names()[cur],data:await full(t)});prog('Saved '+t.name)}));
-$('saveeach').addEventListener('click',()=>run(async()=>{const n=targets.length,nm=names();let k=0;
-  for(;k<n;k++){prog(`Photo ${k+1} of ${n}: confirm to save`,k/n);await tick();try{await dl.save({filename:nm[k],data:await full(targets[k])})}catch(e){if(e&&e.code==='declined')break;throw e}}
-  prog(k===n?`Saved all ${n}`:`Stopped after ${k} of ${n}`)}));
+  prog('Packing zip…',1);await tick();await dl.save({filename:`matched-photos-${n}.zip`,data:zip(files)});prog(`Downloaded ${n} photos as one zip`)})}
+function prepare(idx){return run(async()=>{const nm=names(),files=[];
+  for(let k=0;k<idx.length;k++){prog(`Processing ${k+1} of ${idx.length}…`,k/idx.length);await tick();files.push(new File([await full(targets[idx[k]])],nm[idx[k]],{type:'image/jpeg'}))}
+  if(!navigator.canShare({files})){prog('Too many photos to share at once here; downloading a zip instead');busy=false;return zipAll()}
+  ready=files;strip();prog(`Ready. Tap the button again, then choose Save ${files.length>1?files.length+' Images':'Image'}.`,1)})}
+$('saveall').addEventListener('click',()=>{if(busy||!targets.length)return;
+  if(ready){const files=ready;navigator.share({files}).then(()=>{ready=null;strip();prog(`Done. Check your Photos app for ${files.length} photo${files.length>1?'s':''}.`)})
+    .catch(e=>{if(e&&e.name==='AbortError')prog('Cancelled. Tap the button again to save.');else{ready=null;strip();prog('Sharing was blocked; downloading a zip instead');zipAll()}});return}
+  if(phoneShare())prepare(targets.map((t,k)=>k));else zipAll()});
+$('saveone').addEventListener('click',()=>{if(busy||cur<0)return;ready=null;
+  if(phoneShare())prepare([cur]);else run(async()=>{const t=targets[cur];prog('Rendering…',0);await tick();await dl.save({filename:names()[cur],data:await full(t)});prog('Saved '+t.name)})});
+$('savezip').addEventListener('click',()=>{if(busy)return;ready=null;strip();zipAll()});
+$('size').addEventListener('change',()=>unready());
 $('savelook').addEventListener('click',()=>run(async()=>{await dl.save({filename:'master-look.json',data:JSON.stringify({...look(),thumb:master.thumb},null,1)});prog('Look saved')}));
 $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(JSON.stringify(look(),null,1));prog('Look copied as JSON')}catch(e){prog('Copy was blocked here')}});
 $('lf').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
@@ -394,8 +406,6 @@ function scene(t,W=960,H=640){const c=document.createElement('canvas');c.width=W
   const im=x.getImageData(0,0,W,H),d=im.data;for(let i=0;i<d.length;i+=4){const z=(Math.random()-.5)*12;d[i]+=z;d[i+1]+=z;d[i+2]+=z}x.putImageData(im,0,0);return c}
 
 const local={save:async({filename,data})=>{const blob=data instanceof Blob?data:new Blob([data]);
-  if(coarse&&/\.jpe?g$/i.test(filename)&&navigator.canShare){const f=new File([blob],filename,{type:'image/jpeg'});
-    if(navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return {status:'saved'}}catch(e){if(e&&e.name==='AbortError')throw {code:'declined'}}}}
   const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=filename;a.style.display='none';document.body.append(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(u),60000);return {status:'saved'}}};
 const C=window.claude;dl=local;if(C&&C.use)C.use('downloads').then(d=>{if(d)dl=d;upd()}).catch(()=>{});
