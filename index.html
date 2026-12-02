@@ -63,7 +63,26 @@ details[open]>summary::after{transform:rotate(-135deg)}
 .mv{text-align:right;font-variant-numeric:tabular-nums;color:var(--mute)}
 .legend,.note{font-size:13px;color:var(--mute);margin:6px 0 0}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.stagegrid{display:grid;grid-template-columns:minmax(0,1fr) 236px;gap:16px;align-items:start}
 .viewwrap{background:var(--well);border-radius:10px;padding:10px;display:flex;justify-content:center}
+.fxp{display:flex;flex-direction:column;gap:10px;min-height:0}
+.fxhead{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.fxhead h3{margin:0;font-size:17px}
+.fxhead output{font-size:13px;color:var(--mute)}
+.fxgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:8px;overflow-y:auto;flex:1 1 auto;min-height:150px;padding:2px}
+.fxt{display:grid;gap:4px;padding:4px;border:2px solid transparent;border-radius:10px;background:var(--well);color:var(--ink);font:500 13px/1.2 Archivo,sans-serif;cursor:pointer;text-align:center}
+.fxt canvas{width:100%;aspect-ratio:1;border-radius:6px;display:block;background:#000}
+.fxt span{padding:1px 0 3px}
+.fxt[aria-pressed=true]{border-color:var(--acc)}
+.fxt[aria-pressed=true] span{font-weight:700}
+.fxt:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.fxrow label{display:flex;justify-content:space-between;font-size:14px;font-weight:500}
+.fxrow output{color:var(--mute);font-variant-numeric:tabular-nums}
+.fxrow[hidden],.fxscope[hidden]{display:none}
+.fxscope{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+.fxscope .seg{display:flex}.fxscope .seg button{flex:1;padding:0 8px;font-size:14px}
+.badge{position:absolute;left:4px;bottom:4px;font-size:12px;line-height:1.3;color:#fff;background:rgb(0 0 0/.62);padding:0 5px;border-radius:4px;pointer-events:none;max-width:calc(100% - 8px);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.th{position:relative}
 .view{position:relative;width:100%;border-radius:6px;overflow:hidden;background:#000;aspect-ratio:3/2}
 .view canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .view:focus-within{outline:3px solid var(--acc);outline-offset:3px}
@@ -113,6 +132,11 @@ select{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--
   .tags li{font-size:12px;padding:1px 8px}
   .ctrls{grid-template-columns:minmax(0,1fr)}
   .viewwrap{padding:0;background:none}
+  .stagegrid{grid-template-columns:minmax(0,1fr);gap:12px}
+  .fxp{height:auto!important}
+  .fxgrid{display:flex;flex:none;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;padding:2px 2px 6px}
+  .fxt{flex:none;width:80px;scroll-snap-align:start}
+  .fxscope{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px}
   .desk-only{display:none}
   .mobile-only{display:inline-flex}
   body{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
@@ -167,6 +191,7 @@ select{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--
       <label class="btn pri desk-only" for="tf">Select photos</label>
       <input type="file" id="tf" accept="image/*" multiple class="sr">
     </div>
+    <div class="stagegrid">
     <div class="viewwrap">
       <div class="view" id="view">
         <canvas id="cA"></canvas><canvas id="cB"></canvas>
@@ -176,10 +201,18 @@ select{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--
         <label class="empty" id="empty" for="tf" hidden><b>Select photos</b><span>Choose as many as you like. Each gets the master look.</span></label>
       </div>
     </div>
+    <div class="fxp" id="fxp" aria-labelledby="fxh">
+      <div class="fxhead"><h3 id="fxh">Effects</h3><output id="fxname">None</output></div>
+      <div class="fxscope" id="fxscope" hidden><span>Apply to</span>
+        <div class="seg" role="group" aria-label="Apply effect to"><button type="button" data-s="all">All photos</button><button type="button" data-s="one">This photo</button></div></div>
+      <div class="fxgrid" id="fxgrid" role="group" aria-label="Effects"></div>
+      <div class="fxrow" id="fxrow" hidden><label for="fxamt">Effect strength <output id="fxo">100%</output></label><input type="range" id="fxamt" min="0" max="100" value="100"></div>
+    </div>
+    </div>
     <div class="strip" id="strip" aria-label="Selected photos"></div>
     <p class="reads" id="reads"></p>
 
-    <details id="dadj" open>
+    <details id="dadj">
       <summary>Adjust the match</summary>
       <div class="seg" role="group" aria-label="Presets">
         <button type="button" data-p="subtle">Subtle</button><button type="button" data-p="match">Match</button><button type="button" data-p="strong">Strong</button>
@@ -293,11 +326,59 @@ function grader(S){const M=master.st,P=prm,f=(c,amt)=>{const r=Math.min(2.5,Math
     if(mix<1){l=L+(l-L)*mix;x=a+(x-a)*mix;y=b+(y-b)*mix}
     T[0]=l<0?0:l>100?100:l;T[1]=x;T[2]=y}}
 
+const FXL=[
+ ['none','Original',{}],
+ ['vintage','Vintage',{sat:.75,con:-.08,ch:[[20,250,.95],[16,240,1],[30,214,1.06]],sh:[-4,4,10],hi:[12,6,-14],vig:.35,grain:10}],
+ ['gold','Kodak Gold',{sat:1.14,con:.18,ch:[[6,255,.94],[4,248,.98],[0,226,1.06]],sh:[4,0,-6],hi:[12,6,-12],vig:.15,grain:6}],
+ ['portra','Portra',{sat:.9,con:-.06,ch:[[12,252,.96],[10,248,.99],[12,238,1]],sh:[0,3,6],hi:[10,4,-6],grain:5}],
+ ['neg','Classic Neg',{sat:.78,con:.32,ch:[[8,248,1],[10,244,1],[18,230,1]],sh:[-12,6,12],hi:[12,-4,0],grain:7}],
+ ['fuji','Fuji',{sat:1.1,con:.16,ch:[[0,246,1.03],[6,252,.97],[8,250,1]],sh:[-4,5,9],hi:[2,5,-3]}],
+ ['cine','Cinematic',{sat:1.05,con:.26,sh:[-16,4,18],hi:[18,6,-14],vig:.3}],
+ ['matte','Matte',{sat:.85,con:-.2,ch:[[32,236,1],[32,236,1],[36,236,1]]}],
+ ['polaroid','Polaroid',{sat:.85,con:.04,ch:[[24,250,.92],[20,245,.95],[32,224,1.06]],sh:[0,6,10],hi:[10,8,-10],vig:.4,grain:4}],
+ ['vivid','Vivid',{sat:1.38,con:.2}],
+ ['bw','B&W',{mono:1,con:.16}],
+ ['noir','Noir',{mono:1,con:.6,ch:[[0,244,1.12],[0,244,1.12],[0,244,1.12]],vig:.55,grain:12}],
+ ['sepia','Sepia',{mono:1,con:.06,ch:[[12,250,1],[10,244,1],[8,226,1]],sh:[22,6,-14],hi:[24,12,-14]}]];
+const FX=Object.fromEntries(FXL.map(f=>[f[0],{name:f[1],...f[2]}]));
+let applyAll=true,defFx={id:'none',amt:100};
+try{const f=JSON.parse(localStorage.getItem('mtl.fx'));if(f&&FX[f.id]&&f.amt>=0&&f.amt<=100)defFx=f;applyAll=localStorage.getItem('mtl.fxone')!=='1'}catch(e){}
+function fxer(fx){const F=fx&&FX[fx.id];if(!F||fx.id==='none'||!(fx.amt>0))return null;const k=Math.min(1,Math.max(-.9,F.con||0));
+  const LUT=[0,1,2].map(c=>{const[lo,hi,gm]=F.ch?F.ch[c]:[0,255,1],u=new Float32Array(256);
+    for(let v=0;v<256;v++){let x=(v/255)**gm;if(k>0){const s=x*x*(3-2*x);x+=(s-x)*Math.min(1,k*1.6);if(k>.6){const s2=x*x*(3-2*x);x+=(s2-x)*(k-.6)*2}}else if(k<0)x=.5+(x-.5)*(1+k);u[v]=lo+(hi-lo)*Math.min(1,Math.max(0,x))}return u});
+  const[L0,L1,L2]=LUT,sat=F.sat??1,mono=!!F.mono,sh=F.sh||[0,0,0],hl=F.hi||[0,0,0],vig=F.vig||0,gr=F.grain||0,a=fx.amt/100,q=v=>v<=0?0:v>=255?255:(v+.5)|0;
+  return (o,i,u,w)=>{const r=o[i],g=o[i+1],b=o[i+2],y=.299*r+.587*g+.114*b;let R=r,G=g,B=b;
+    if(mono)R=G=B=y;else if(sat!==1){R=y+(R-y)*sat;G=y+(G-y)*sat;B=y+(B-y)*sat}
+    const t=y/255,ws=(1-t)*(1-t),wh=t*t;R=L0[q(R+sh[0]*ws+hl[0]*wh)];G=L1[q(G+sh[1]*ws+hl[1]*wh)];B=L2[q(B+sh[2]*ws+hl[2]*wh)];
+    if(vig){const dx=u-.5,dy=w-.5,d=(dx*dx+dy*dy)*2,f=1-vig*(d<.2?0:((d-.2)/.8)**1.4);R*=f;G*=f;B*=f}
+    if(gr){const z=(Math.random()-.5)*gr;R+=z;G+=z;B+=z}
+    o[i]=r+(R-r)*a;o[i+1]=g+(G-g)*a;o[i+2]=b+(B-b)*a}}
+function applyFx(f,o,W,H){if(!f)return;for(let y=0,i=0;y<H;y++){const v=y/H;for(let x=0;x<W;x++,i+=4)f(o,i,x/W,v)}}
+$('fxgrid').innerHTML=FXL.map(f=>`<button class="fxt" type="button" data-fx="${f[0]}" aria-pressed="false"><canvas width="96" height="96"></canvas><span>${esc(f[1])}</span></button>`).join('');
+function curFx(){const t=targets[cur];return t?t.fx:defFx}
+function syncFx(){const f=curFx(),many=targets.length>1;
+  document.querySelectorAll('.fxt').forEach(b=>b.setAttribute('aria-pressed',b.dataset.fx===f.id?'true':'false'));
+  $('fxname').textContent=FX[f.id].name+(f.id!=='none'&&f.amt<100?' · '+f.amt+'%':'');$('fxrow').hidden=f.id==='none';$('fxamt').value=f.amt;$('fxo').textContent=f.amt+'%';
+  $('fxscope').hidden=!many;document.querySelectorAll('[data-s]').forEach(b=>b.classList.toggle('on',(b.dataset.s==='all')===applyAll))}
+function keepFx(){try{localStorage.setItem('mtl.fx',JSON.stringify(defFx));localStorage.setItem('mtl.fxone',applyAll?'0':'1')}catch(e){}}
+function setFx(id,amt){const t=targets[cur];if(!t)return;const fx={id,amt};
+  if(applyAll){targets.forEach(x=>x.fx={...fx});defFx={...fx}}else t.fx=fx;keepFx();unready();syncFx();strip();sched()}
+$('fxgrid').addEventListener('click',e=>{const b=e.target.closest('.fxt');if(!b)return;const f=curFx();setFx(b.dataset.fx,f.id==='none'?100:f.amt)});
+$('fxamt').addEventListener('input',e=>{const f=curFx();setFx(f.id,+e.target.value)});
+document.querySelectorAll('[data-s]').forEach(b=>b.addEventListener('click',()=>{applyAll=b.dataset.s==='all';
+  if(applyAll&&targets[cur])setFx(targets[cur].fx.id,targets[cur].fx.amt);else{keepFx();syncFx()}}));
+let thT=0;
+const fro=new ResizeObserver(()=>{const h=document.querySelector('.viewwrap').offsetHeight;$('fxp').style.height=Math.max(h,440)+'px'});fro.observe(document.querySelector('.viewwrap'));
+function thumbs(){if(!pv)return;if(!pv.sq){const s=pv.t.src,w=s.naturalWidth||s.width,h=s.naturalHeight||s.height,m=Math.min(w,h),c=document.createElement('canvas');c.width=c.height=96;
+    const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(s,(w-m)/2,(h-m)/2,m,m,0,0,96,96);pv.sq=toLab(x.getImageData(0,0,96,96))}
+  const{n,L,A,B}=pv.sq,g=grader(pv.t.st),base=new Uint8ClampedArray(n*4);
+  for(let i=0;i<n;i++){g(L[i],A[i],B[i]);rgb(T[0],T[1],T[2],base,4*i);base[4*i+3]=255}
+  document.querySelectorAll('.fxt').forEach(b=>{const im=new ImageData(new Uint8ClampedArray(base),96,96);applyFx(fxer({id:b.dataset.fx,amt:100}),im.data,96,96);b.querySelector('canvas').getContext('2d').putImageData(im,0,0)})}
 function sched(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;render()})}
 function render(){if(!master)return;if(!pv){meters(null,null);$('reads').textContent='';return}
   const t=pv.t,g=grader(t.st),o=pv.out.data,{n,L,A,B}=pv.lb,aL=[],aA=[],aB=[];
   for(let i=0;i<n;i++){g(L[i],A[i],B[i]);rgb(T[0],T[1],T[2],o,4*i);o[4*i+3]=255;if(i%7===0){aL.push(T[0]);aA.push(T[1]);aB.push(T[2])}}
-  $('cA').getContext('2d').putImageData(pv.out,0,0);
+  applyFx(fxer(t.fx),o,pv.out.width,pv.out.height);$('cA').getContext('2d').putImageData(pv.out,0,0);clearTimeout(thT);thT=setTimeout(thumbs,140);
   meters(t.st,stats(aL,aA,aB,aL.length));
   $('reads').innerHTML=`<b>${esc(t.name)}</b> read as ${esc(vibe(t.st,t.pal).name)}; now matched to ${esc(master.name)}.`}
 
@@ -310,17 +391,17 @@ function renderMaster(){const v=vibe(master.st,master.pal);master.name=v.name;$(
 function setMaster(src,note){const a=analyze(src);master={st:a.st,pal:a.pal,thumb:px(src,480).c.toDataURL('image/jpeg',.85)};$('msrc').textContent=note;renderMaster()}
 
 function addTarget(src,name,sample){const a=analyze(src);
-  targets.push({src,name,sample,st:a.st,pal:a.pal,thumb:px(src,200).c.toDataURL('image/jpeg',.8)})}
+  targets.push({src,name,sample,st:a.st,pal:a.pal,fx:{...defFx},thumb:px(src,200).c.toDataURL('image/jpeg',.8)})}
 function select(i){cur=Math.min(i,targets.length-1);const t=targets[cur],v=$('view');$('empty').hidden=!!t;v.classList.toggle('none',!t);
   if(!t){pv=null;for(const id of['cA','cB'])$(id).width=0;v.style.aspectRatio='3/2';v.style.maxWidth=''}
   else if(!pv||pv.t!==t){const P=px(t.src,coarse?1100:1400),lb=toLab(P.d);pv={t,lb,out:new ImageData(P.w,P.h)};
     for(const id of['cA','cB']){const c=$(id);c.width=P.w;c.height=P.h}$('cB').getContext('2d').putImageData(P.d,0,0);
     const r=P.w/P.h;v.style.aspectRatio=r;v.style.maxWidth=`calc(68vh * ${r.toFixed(4)})`}
-  strip();render();upd()}
+  strip();render();upd();syncFx()}
 function strip(){const s=$('strip');s.textContent='';
   targets.forEach((t,k)=>{const w=document.createElement('div');w.className='ti';
     const b=document.createElement('button');b.type='button';b.className='th'+(k===cur?' on':'');b.setAttribute('aria-label','Show '+t.name);b.title=t.name;
-    const im=document.createElement('img');im.src=t.thumb;im.alt='';b.append(im);b.onclick=()=>select(k);
+    const im=document.createElement('img');im.src=t.thumb;im.alt='';b.append(im);if(t.fx.id!=='none'){const bd=document.createElement('span');bd.className='badge';bd.textContent=FX[t.fx.id].name;b.append(bd)}b.onclick=()=>select(k);
     const x=document.createElement('button');x.type='button';x.className='x';x.textContent='×';x.setAttribute('aria-label','Remove '+t.name);
     x.onclick=()=>{if(busy)return;ready=null;targets.splice(k,1);select(k<cur?cur-1:cur)};w.append(b,x);s.append(w)});
   const on=s.querySelector('.th.on');if(on){const w=on.parentNode;if(w.offsetLeft<s.scrollLeft||w.offsetLeft+w.offsetWidth>s.scrollLeft+s.clientWidth)s.scrollLeft=w.offsetLeft-8}
@@ -361,12 +442,12 @@ function zip(files){const enc=new TextEncoder(),parts=[],cd=[],d=new Date();let 
   const z=new DataView(new ArrayBuffer(22));z.setUint32(0,0x06054b50,true);z.setUint16(8,files.length,true);z.setUint16(10,files.length,true);z.setUint32(12,cs,true);z.setUint32(16,off,true);
   return new Blob([...parts,...cd,z],{type:'application/zip'})}
 
-const look=()=>({app:'match-the-look',version:1,name:master.name,st:master.st,pal:master.pal});
+const look=()=>({app:'match-the-look',version:1,name:master.name,st:master.st,pal:master.pal,fx:defFx});
 const base=n=>(n.replace(/\.[^.]+$/,'').replace(/[^\w\- ]+/g,'').trim().slice(0,60)||'photo');
 function names(){const u=new Set();return targets.map(t=>{let b=base(t.name)+'-matched',n=b,k=2;while(u.has(n))n=b+'-'+k++;u.add(n);return n+'.jpg'})}
 async function full(t){const v=$('size').value,F=px(t.src,v==='full'?8000:+v,16e6),d=F.d.data,g=grader(t.st);
   for(let i=0;i<d.length;i+=4){lab(d[i],d[i+1],d[i+2]);g(T[0],T[1],T[2]);rgb(T[0],T[1],T[2],d,i)}
-  F.c.getContext('2d').putImageData(F.d,0,0);const b=await new Promise(r=>F.c.toBlob(r,'image/jpeg',.92));F.c.width=0;if(!b)throw {code:'render'};return b}
+  applyFx(fxer(t.fx),d,F.w,F.h);F.c.getContext('2d').putImageData(F.d,0,0);const b=await new Promise(r=>F.c.toBlob(r,'image/jpeg',.92));F.c.width=0;if(!b)throw {code:'render'};return b}
 function why(e){return e&&e.code==='declined'?'Download cancelled':e&&e.code==='rate_limited'?'A save prompt is already open':e&&e.code==='render'?'This photo is too large for this device; try a smaller size':'Could not save here'}
 async function run(fn){if(busy||!dl)return;busy=true;upd();try{await fn()}catch(e){prog(why(e))}busy=false;upd()}
 function zipAll(){return run(async()=>{const n=targets.length,nm=names(),files=[];
@@ -392,6 +473,7 @@ $('lf').addEventListener('change',async e=>{const f=e.target.files[0];e.target.v
     if(!j.st||!okn(j.st.mu)||!okn(j.st.sd)||!Number.isFinite(j.st.C)||!Array.isArray(j.pal)||!j.pal.length)throw 0;
     const pal=j.pal.slice(0,8).map(p=>{const L=+p.L,a=+p.a,b=+p.b;if(![L,a,b,+p.s].every(Number.isFinite))throw 0;return {L,a,b,s:+p.s,C:Math.hypot(a,b),h:(Math.atan2(b,a)*180/Math.PI+360)%360,hex:hex(L,a,b)}});
     master={st:{mu:j.st.mu.map(Number),sd:j.st.sd.map(Number),C:+j.st.C},pal,thumb:typeof j.thumb==='string'&&/^data:image\/(jpeg|png|webp);base64,/.test(j.thumb)?j.thumb:''};
+    if(j.fx&&FX[j.fx.id]&&+j.fx.amt>=0&&+j.fx.amt<=100){defFx={id:j.fx.id,amt:+j.fx.amt};targets.forEach(x=>x.fx={...defFx});keepFx();strip()}
     $('msrc').textContent='Master: loaded from '+f.name;renderMaster();prog('Look loaded')}catch(err){prog('That file is not a saved look')}});
 
 function scene(t,W=960,H=640){const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
@@ -410,7 +492,7 @@ const local={save:async({filename,data})=>{const blob=data instanceof Blob?data:
   setTimeout(()=>URL.revokeObjectURL(u),60000);return {status:'saved'}}};
 const C=window.claude;dl=local;if(C&&C.use)C.use('downloads').then(d=>{if(d)dl=d;upd()}).catch(()=>{});
 if(coarse)$('size').value='3000';
-$('dmood').open=!narrow;$('dsave').open=!narrow;
+$('dmood').open=!narrow;
 syncCtl();upd();
 let saved=null;try{saved=JSON.parse(localStorage.getItem('mtl.master'))}catch(e){}
 if(saved&&saved.st&&Array.isArray(saved.pal)&&saved.pal.length){master=saved;$('msrc').textContent='Master: the look you set last time.';renderMaster()}
