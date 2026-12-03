@@ -90,6 +90,11 @@ details[open]>summary::after{transform:rotate(-135deg)}
 .mhead h2{margin-right:auto;font-size:22px}
 .mhead .close{font-size:28px;line-height:1;width:44px;padding:0}
 .mbody{overflow-y:auto;padding:18px 22px 22px;flex:1 1 auto;overscroll-behavior:contain}
+.fromph{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px;margin-bottom:16px;border-radius:12px;background:var(--bg)}
+.fromph p{margin:0;flex:1 1 220px;font-size:14px;color:var(--mute);line-height:1.4}
+.fromph p b{color:var(--ink)}
+.fromph .btn.busy{opacity:.6;pointer-events:none}
+.rc.got label::after,.nm.got span::after{content:" ✓";color:var(--acc);font-weight:700}
 .nm{display:grid;gap:6px;font-size:15px;font-weight:700;margin-bottom:16px}
 .nm input{min-height:48px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:17px Archivo,sans-serif;width:100%}
 .rgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 32px}
@@ -297,7 +302,9 @@ select{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="rect">
     <div class="mhead"><h2 id="rect">New recipe</h2><button class="btn ghost close" id="rclose" type="button" aria-label="Close">×</button></div>
     <div class="mbody">
-      <label class="nm">Recipe name<input type="text" id="rname" maxlength="40" autocomplete="off"></label>
+      <div class="fromph"><label class="btn" for="rimg" id="rimgb">Fill from photo</label><input type="file" id="rimg" accept="image/*" class="sr">
+        <p id="rstat">Upload a screenshot of a recipe card and any settings it lists are filled in for you.</p></div>
+      <label class="nm"><span>Recipe name</span><input type="text" id="rname" maxlength="40" autocomplete="off"></label>
       <div id="rctl" class="rgrid"></div>
     </div>
     <div class="mfoot">
@@ -496,8 +503,69 @@ $('rctl').innerHTML=RC.map(([k,n,t,a,b])=>t==='sel'?`<div class="rc sel"><label 
   :`<div class="rc"><label for="rc-${k}">${esc(n)}</label><output id="ro-${k}"></output><input type="range" id="rc-${k}" min="${t?a:-4}" max="${t?b:4}" step="1"></div>`).join('');
 const rfmt=(k,v)=>{const d=RC.find(c=>c[0]===k);return d[2]==='rng'?d[5](v):(v>0?'+':v<0?'−':'')+Math.abs(v)};
 function rsync(){for(const[k,,t]of RC){const el=$('rc-'+k);el.value=draft[k];if(t!=='sel')$('ro-'+k).textContent=rfmt(k,draft[k])}$('rname').value=draft.name}
+function parseRecipe(text){
+  const out={},cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+  const raw=text.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
+  const after=l=>{const i=l.indexOf(':');return i>=0?l.slice(i+1):l.replace(/^[^\d+\-±]*/,'')};
+  const num=l=>{const m=after(l).match(/(±|[+\-])?\s*(\d{1,2})/);if(!m)return null;return (m[1]==='-'?-1:1)*+m[2]};
+  const word=(l,map)=>{const r=after(l);for(const[re,v]of map)if(re.test(r))return v;return null};
+  const LV=[[/\boff\b/,'off'],[/\bauto\b/,'auto'],[/\b(weak|low)\b/,'low'],[/\b(medium|mid|med)\b/,'medium'],[/\b(strong|high)\b/,'high'],[/\bon\b/,'on']];
+  const BASE=[[/hard\s*mono|hi(gh)?[\s-]*contrast\s*b\s*&?\s*w/,'hardmono'],[/bleach/,'bleach'],[/cross/,'cross'],[/retro/,'retro'],[/negative/,'neg'],[/positive/,'pos'],
+    [/mono|b\s*&\s*w|black\s*and\s*white/,'mono'],[/vivid/,'vivid'],[/standard/,'std']];
+  let name=null;const set=(k,v)=>{if(v!==null&&v!==undefined&&!(k in out))out[k]=v};
+  for(const o of raw){const l=o.toLowerCase().replace(/[–—−]/g,'-').replace(/^[^a-z0-9]+/,'');
+    if(!l)continue;
+    if(/\biso\b|noise/.test(l))continue;
+    if(/periph|illumin/.test(l)){set('pic',/\bon\b/.test(after(l))?'1':/\boff\b/.test(after(l))?'0':null);continue}
+    if(/highlight\s*corr/.test(l)){const v=word(l,LV);set('hl',v==='low'?'weak':v==='high'?'strong':v==='on'?'auto':v);continue}
+    if(/shadow\s*corr/.test(l)){const v=word(l,LV);set('sh',v==='auto'?'low':v==='on'?'medium':v);continue}
+    if(/expos/.test(l)){const r=after(l).replace(/[–—−]/g,'-');const vs=[];const re=/([+\-±])?\s*(?:(\d)\s+)?(\d)\s*\/\s*3|([+\-±])?\s*(\d+(?:\.\d+)?)\s*(?:ev)?/g;let m;
+      while((m=re.exec(r))){if(m[3]){const s=m[1]==='-'?-1:1;vs.push(s*((+m[2]||0)*3+ +m[3]))}else if(m[5]!==undefined){const s=m[4]==='-'?-1:1;vs.push(Math.round(s*parseFloat(m[5])*3))}}
+      if(vs.length)set('ev',cl(Math.round(vs.reduce((a,b)=>a+b,0)/vs.length),-6,6));continue}
+    if(/compens|wb\s*comp|a\s*\/\s*b|g\s*\/\s*m|wb\s*shift/.test(l)){const r=after(l).replace(/a\s*\/\s*b|g\s*\/\s*m/g,' ');const re=/\b([abgm])\s*[:.]?\s*([+\-]?\d{1,2})\b/g;let m,hit=0;
+      while((m=re.exec(r))){hit=1;const n=Math.abs(+m[2]);if(m[1]==='a')set('ab',cl(n,0,14));else if(m[1]==='b')set('ab',-cl(n,0,14));else if(m[1]==='g')set('gm',cl(n,0,14));else set('gm',-cl(n,0,14))}
+      if(!hit){const n=num(l);if(n!==null){if(/g\s*\/\s*m/.test(l))set('gm',cl(n,-14,14));else if(/a\s*\/\s*b/.test(l))set('ab',cl(n,-14,14))}}continue}
+    if(/white\s*bal|^wb\b/.test(l)){const r=after(l);set('wb',/fluor/.test(r)?'fluor':/tungst|incandes/.test(r)?'tungsten':/cloud/.test(r)?'cloudy':/shade/.test(r)?'shade':/day|sun/.test(r)?'daylight':'auto');continue}
+    if(/grain/.test(l)){const v=word(l,LV),n=num(l);set('grain',v==='off'?'0':v==='low'?'1':v==='medium'?'2':v==='high'?'3':n!==null?String(cl(n,0,3)):null);continue}
+    if(/image\s*control|base\s*(look|image)?\s*:|effect\s*:|film\s*sim/.test(l)){for(const[re,v]of BASE)if(re.test(after(l))){set('base',v);break}continue}
+    let k=null;
+    if(/contra/.test(l))k=/high|hl\b/.test(l)?'hcon':/shad/.test(l)?'scon':'con';
+    else if(/key/.test(l)||/high\s*\/?\s*low/.test(l))k='key';
+    else if(/satur/.test(l))k='sat';else if(/\bhue\b/.test(l))k='hue';else if(/sharp/.test(l))k='sharp';
+    else if(/shadin/.test(l))k='shade';else if(/clari|clarit/.test(l))k='clar';
+    if(k){const n=num(l);if(n!==null)set(k,cl(n,-4,4));continue}
+    if(!name&&/[a-z]{3}/.test(l)&&!/:/.test(l.replace(/\(.*?\)/g,''))&&raw.indexOf(o)<4){name=o.replace(/\(.*?\)/g,'').replace(/[^\w'’&\- ]+/g,' ').replace(/\s+/g,' ').trim().slice(0,40)}
+  }
+  if(!('base' in out)&&name){const n=name.toLowerCase();for(const[re,v]of BASE)if(re.test(n)){out.base=v;break}}
+  if(name&&name===name.toLowerCase())name=name.replace(/\b\w/g,c=>c.toUpperCase()).replace(/'S\b/g,"'s");
+  return {vals:out,name}}
+let tess=null;
+function loadTess(){if(tess)return tess;tess=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+  sc.onload=()=>window.Tesseract.createWorker('eng',1,{logger:m=>{if(!rbusy)return;const pc=Math.round((m.progress||0)*100);
+    $('rstat').textContent=m.status==='recognizing text'?`Reading the settings… ${pc}%`:/load|init/.test(m.status||'')?`Preparing the text reader (first time only)… ${pc}%`:'Working…'}}).then(res,rej);
+  sc.onerror=()=>rej(new Error('load'));document.head.append(sc)}).catch(e=>{tess=null;throw e});return tess}
+let rbusy=false;
+function ocrPasses(img){const w0=img.naturalWidth,h0=img.naturalHeight,sc=Math.min(3,Math.max(.5,1600/w0),Math.sqrt(5e6/(w0*h0))),W=Math.round(w0*sc),H=Math.round(h0*sc);
+  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0,W,H);const src=x.getImageData(0,0,W,H).data;
+  const mk=fn=>{const o=document.createElement('canvas');o.width=W;o.height=H;const ox=o.getContext('2d'),im=ox.createImageData(W,H),d=im.data;
+    for(let i=0;i<d.length;i+=4){const v=fn(src[i],src[i+1],src[i+2]);d[i]=d[i+1]=d[i+2]=v;d[i+3]=255}ox.putImageData(im,0,0);return o};
+  return [()=>mk((r,g,b)=>{const mx=Math.max(r,g,b),mn=Math.min(r,g,b);return mx>205&&mx-mn<45?0:255}),
+    ()=>mk((r,g,b)=>{const mx=Math.max(r,g,b),mn=Math.min(r,g,b);return mx<80&&mx-mn<45?0:255}),
+    ()=>mk((r,g,b)=>.299*r+.587*g+.114*b)]}
+const RLAB=Object.fromEntries(RC.map(c=>[c[0],c[1]]));
+$('rimg').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f||!draft||rbusy)return;rbusy=true;$('rimgb').classList.add('busy');
+  try{$('rstat').textContent='Loading the text reader…';const img=await loadImg(f),w=await loadTess();let best={vals:{},name:null};
+    for(const pass of ocrPasses(img)){const r=parseRecipe((await w.recognize(pass())).data.text);if(Object.keys(r.vals).length>Object.keys(best.vals).length)best=r;if(Object.keys(best.vals).length>=5)break}
+    const ks=Object.keys(best.vals);document.querySelectorAll('.rc.got,.nm.got').forEach(el=>el.classList.remove('got'));
+    if(!ks.length&&!best.name){$('rstat').textContent='No recipe settings found in that photo. Try a clearer screenshot, or set them by hand.';return}
+    for(const k of ks){draft[k]=best.vals[k];$('rc-'+k).closest('.rc').classList.add('got')}
+    if(best.name&&(/^My recipe \d+$/.test(draft.name)||!draft.name.trim())){draft.name=best.name;document.querySelector('.nm').classList.add('got')}rsync();
+    const miss=RC.map(c=>c[0]).filter(k=>!ks.includes(k)).map(k=>RLAB[k]);
+    $('rstat').innerHTML=`<b>Filled ${ks.length} setting${ks.length===1?'':'s'}</b> (marked ✓). Check them, as the photo text can be misread, then save.`+(miss.length?` Not in the photo, left as they were: ${miss.map(esc).join(', ')}.`:'')}
+  catch(x){$('rstat').textContent=x&&x.message==='load'?'The text reader could not load. Check your connection and try again.':'Could not read that photo. Try a clearer screenshot.'}
+  finally{rbusy=false;$('rimgb').classList.remove('busy')}});
 function openRec(id){const r=id&&recipes.find(x=>x.id===id);editing=id||'new';draft=r?{...r}:{...RDEF,name:'My recipe '+(recipes.length+1)};
-  rsync();$('rect').textContent=r?'Edit recipe':'New recipe';$('rdel').hidden=!r;$('recm').hidden=false;document.body.style.overflow='hidden';
+  rsync();document.querySelectorAll('.rc.got,.nm.got').forEach(el=>el.classList.remove('got'));$('rstat').textContent='Upload a screenshot of a recipe card and any settings it lists are filled in for you.';$('rect').textContent=r?'Edit recipe':'New recipe';$('rdel').hidden=!r;$('recm').hidden=false;document.body.style.overflow='hidden';
   $('recm').querySelector('.mbody').scrollTop=0;if(!coarse)setTimeout(()=>$('rname').focus(),30)}
 function closeRec(){editing=null;draft=null;$('recm').hidden=true;document.body.style.overflow=''}
 $('rctl').addEventListener('input',e=>{const k=e.target.id.slice(3),d=RC.find(c=>c[0]===k);if(!d||!draft)return;draft[k]=d[2]==='sel'?e.target.value:+e.target.value;
