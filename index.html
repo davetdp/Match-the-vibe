@@ -82,6 +82,20 @@ details[open]>summary::after{transform:rotate(-135deg)}
 .fxw .x{top:3px;right:3px;width:28px;height:28px;font-size:15px}
 .fxadd{display:grid;place-content:center;gap:2px;min-height:120px;border:2px dashed var(--line);border-radius:10px;color:var(--mute);font:500 13px/1.25 Archivo,sans-serif;text-align:center;cursor:pointer;padding:6px}
 .fxadd b{font-size:26px;line-height:1;color:var(--ink);font-weight:500}
+.fxw .ed{position:absolute;top:3px;left:3px;width:28px;height:28px;border-radius:50%;border:2px solid var(--panel);background:var(--panel);color:var(--ink);font:600 14px/1 Archivo,sans-serif;cursor:pointer;display:grid;place-items:center;padding:0}
+.rec{display:flex;flex-direction:column;gap:2px;flex:1 1 auto;min-height:0;overflow-y:auto;padding:2px 4px 8px 2px}
+.rec[hidden],.fxgrid[hidden]{display:none}
+.rec .nm{display:grid;gap:4px;font-size:14px;font-weight:500;margin-bottom:6px}
+.rec input[type=text]{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:16px Archivo,sans-serif;width:100%}
+.rc{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 8px;font-size:14px}
+.rc label{font-weight:500}
+.rc output{color:var(--mute);font-variant-numeric:tabular-nums;min-width:3ch;text-align:right}
+.rc input[type=range]{grid-column:1/-1;height:36px}
+.rc select{grid-column:1/-1;min-height:40px;margin:2px 0 8px;width:100%}
+.rc.sel output{display:none}
+.recbar{display:flex;flex-wrap:wrap;gap:8px;position:sticky;bottom:-8px;background:var(--panel);padding:10px 0 8px;margin-top:6px;border-top:1px solid var(--line)}
+.recbar .btn{flex:1 1 auto;padding:0 12px}
+#scard.editing .fxscope,#scard.editing .fxrow{display:none}
 .fxadd:hover{border-color:var(--mute)}
 #lutf:focus-visible+.fxgrid .fxadd{outline:3px solid var(--acc)}
 .fxt canvas{width:100%;aspect-ratio:1;border-radius:6px;display:block;background:#000}
@@ -150,6 +164,9 @@ select{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--
   .fxp{height:auto!important}
   .fxgrid{display:flex;flex:none;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;padding:2px 2px 6px}
   .fxw{flex:none;width:80px;scroll-snap-align:start}
+  #scard.editing .viewwrap{position:sticky;top:0;z-index:4;background:var(--panel);padding:6px 0 8px;margin:0 -2px}
+  .rec{overflow:visible}
+  .recbar{bottom:calc(118px + env(safe-area-inset-bottom))}
   .fxadd{min-height:0;height:100%}
   .fxscope{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px}
   .desk-only{display:none}
@@ -165,18 +182,19 @@ select{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--
 <body>
 <header class="band top">
   <h1>Match the vibes</h1>
-  <p>Set one photo as the master look, then select a batch of photos. Each is regraded to the master's palette, light and mood, ready to download together. Everything runs on your device; nothing is uploaded.</p>
+  <p>Copy the colours and mood of a master photo, apply film effects, LUTs or your own recipes, or both. Then select a batch of photos and download them together. Everything runs on your device; nothing is uploaded.</p>
 </header>
 
 <main class="band grid">
   <section class="card" id="mcard" aria-labelledby="mh">
     <div class="chead">
       <h2 id="mh">Master look</h2>
+      <button class="btn ghost" id="mclear" type="button" hidden>Clear</button>
       <label class="btn" for="mf" id="mrep">Replace</label>
       <input type="file" id="mf" accept="image/*" class="sr">
     </div>
     <div class="mtop">
-      <label class="mimg" for="mf"><img id="mthumb" alt="Master photo"><span class="rep">Tap to replace</span><span class="mempty">Select a master photo<small>The photo whose colours and mood you want to copy</small></span></label>
+      <label class="mimg" for="mf"><img id="mthumb" alt="Master photo"><span class="rep">Tap to replace</span><span class="mempty">Add a master photo (optional)<small>Copy its colours and mood onto your photos, or skip this and just use effects and recipes</small></span></label>
       <div class="mrest">
         <p class="lookname" id="lname">Reading…</p>
         <ul class="tags" id="tags"></ul>
@@ -213,7 +231,7 @@ select{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--
         <span class="lab" style="left:10px">Before</span><span class="lab" style="right:10px">After</span>
         <div class="handle" id="hdl" style="left:50%"></div>
         <input type="range" id="cmp" min="0" max="100" value="50" aria-label="Before and after divider">
-        <label class="empty" id="empty" for="tf" hidden><b>Select photos</b><span>Choose as many as you like. Each gets the master look.</span></label>
+        <label class="empty" id="empty" for="tf" hidden><b>Select photos</b><span>Choose as many as you like.</span></label>
       </div>
     </div>
     <div class="fxp" id="fxp" aria-labelledby="fxh">
@@ -222,6 +240,11 @@ select{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--
         <div class="seg" role="group" aria-label="Apply effect to"><button type="button" data-s="all">All photos</button><button type="button" data-s="one">This photo</button></div></div>
       <input type="file" id="lutf" multiple class="sr" aria-label="Add LUT files (.cube)">
       <div class="fxgrid" id="fxgrid" role="group" aria-label="Effects"></div>
+      <div class="rec" id="rec" hidden>
+        <label class="nm">Recipe name<input type="text" id="rname" maxlength="40" autocomplete="off"></label>
+        <div id="rctl"></div>
+        <div class="recbar"><button class="btn pri" id="rsave" type="button">Save recipe</button><button class="btn" id="rcancel" type="button">Cancel</button><button class="btn ghost" id="rreset" type="button">Reset</button></div>
+      </div>
       <div class="fxrow" id="fxrow" hidden><label for="fxamt">Effect strength <output id="fxo">100%</output></label><input type="range" id="fxamt" min="0" max="100" value="100"></div>
     </div>
     </div>
@@ -359,7 +382,7 @@ const FXL=[
 const FX=Object.fromEntries(FXL.map(f=>[f[0],{name:f[1],...f[2]}]));
 let applyAll=true,defFx={id:'none',amt:100};
 try{const f=JSON.parse(localStorage.getItem('mtl.fx'));if(f&&(FX[f.id]||String(f.id).startsWith('lut:'))&&f.amt>=0&&f.amt<=100)defFx=f;applyAll=localStorage.getItem('mtl.fxone')!=='1'}catch(e){}
-function fxer(fx){const F=fx&&FX[fx.id];if(!F||fx.id==='none'||!(fx.amt>0))return null;if(F.lut)return lutFn(F.lut,fx.amt/100);const k=Math.min(1,Math.max(-.9,F.con||0));
+function fxer(fx){const F=fx&&(fx.spec||FX[fx.id]);if(!F||fx.id==='none'||!(fx.amt>0))return null;if(F.lut)return lutFn(F.lut,fx.amt/100);if(F.rec)return recFn(F.rec,fx.amt/100);const k=Math.min(1,Math.max(-.9,F.con||0));
   const LUT=[0,1,2].map(c=>{const[lo,hi,gm]=F.ch?F.ch[c]:[0,255,1],u=new Float32Array(256);
     for(let v=0;v<256;v++){let x=(v/255)**gm;if(k>0){const s=x*x*(3-2*x);x+=(s-x)*Math.min(1,k*1.6);if(k>.6){const s2=x*x*(3-2*x);x+=(s2-x)*(k-.6)*2}}else if(k<0)x=.5+(x-.5)*(1+k);u[v]=lo+(hi-lo)*Math.min(1,Math.max(0,x))}return u});
   const[L0,L1,L2]=LUT,sat=F.sat??1,mono=!!F.mono,sh=F.sh||[0,0,0],hl=F.hi||[0,0,0],vig=F.vig||0,gr=F.grain||0,a=fx.amt/100,q=v=>v<=0?0:v>=255?255:(v+.5)|0;
@@ -393,10 +416,53 @@ function lutSave(){try{localStorage.setItem('mtl.luts',JSON.stringify(luts.map(l
   const u=new Uint8Array(q.buffer);let b='';for(let i=0;i<u.length;i+=32768)b+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return {id:l.id,name:l.name,n:l.n,one:l.one,mn:l.mn,mx:l.mx,b64:btoa(b)}})));return true}catch(e){return false}}
 try{for(const l of JSON.parse(localStorage.getItem('mtl.luts')||'[]')){const u=Uint8Array.from(atob(l.b64),c=>c.charCodeAt(0)),q=new Uint16Array(u.buffer),d=new Float32Array(q.length);
   for(let i=0;i<q.length;i++)d[i]=q[i]/65535;if(d.length===(l.one?l.n:l.n**3)*3)luts.push({...l,d})}}catch(e){luts=[]}
-function regLuts(){for(const k of Object.keys(FX))if(k.startsWith('lut:'))delete FX[k];luts.forEach(l=>FX[l.id]={name:l.name,lut:l})}
-function tiles(){regLuts();if(!FX[defFx.id])defFx={id:"none",amt:100};const all=[...FXL.map(f=>[f[0],f[1],0]),...luts.map(l=>[l.id,l.name,1])];
-  $('fxgrid').innerHTML=all.map(([id,nm,u])=>`<div class="fxw"><button class="fxt" type="button" data-fx="${esc(id)}" aria-pressed="false"><canvas width="96" height="96"></canvas><span>${esc(nm)}</span></button>${u?`<button class="x" type="button" data-rm="${esc(id)}" aria-label="Remove ${esc(nm)}">×</button>`:''}</div>`).join('')
-    +`<label class="fxadd fxw" for="lutf"><b>+</b>Add LUT<br>(.cube)</label>`;if(typeof syncFx==='function'&&targets)syncFx();clearTimeout(thT);thT=setTimeout(thumbs,60)}
+const BASES={std:null,vivid:{sat:1.3,con:.15},pos:{sat:1.15,con:.22,ch:[[0,255,1],[0,252,1],[4,248,1.02]],hi:[6,4,-4]},
+  neg:{sat:.82,con:-.05,ch:[[14,248,1],[14,246,1],[18,236,1]],sh:[-8,4,8],hi:[10,4,-6]},bleach:{sat:.45,con:.35},
+  retro:{sat:.7,con:-.05,ch:[[22,245,.95],[16,236,1],[24,206,1.08]],hi:[14,8,-14]},cross:{sat:1.2,con:.25,ch:[[0,255,.9],[0,250,1.05],[30,220,1.1]],sh:[-6,8,20],hi:[10,14,-20]},
+  mono:{mono:1,con:.1},hardmono:{mono:1,con:.55}};
+const RC=[['base','Base look','sel',[['std','Standard'],['vivid','Vivid'],['pos','Positive film'],['neg','Negative film'],['bleach','Bleach bypass'],['retro','Retro'],['cross','Cross process'],['mono','Monotone'],['hardmono','Hard monotone']]],
+  ['sat','Saturation'],['hue','Hue'],['key','High/low key'],['con','Contrast'],['hcon','Contrast (highlight)'],['scon','Contrast (shadow)'],['sharp','Sharpness'],['shade','Shading'],['clar','Clarity'],
+  ['hl','Highlight correction','sel',[['off','Off'],['auto','Auto'],['weak','Weak'],['medium','Medium'],['strong','Strong']]],
+  ['sh','Shadow correction','sel',[['off','Off'],['low','Low'],['medium','Medium'],['high','High']]],
+  ['pic','Peripheral illum. corr.','sel',[['0','Off'],['1','On']]],
+  ['wb','White balance','sel',[['auto','Auto'],['daylight','Daylight'],['shade','Shade'],['cloudy','Cloudy'],['tungsten','Tungsten'],['fluor','Fluorescent']]],
+  ['ab','WB compensation A/B','rng',-14,14,v=>v>0?'A'+v:v<0?'B'+(-v):'0'],['gm','WB compensation G/M','rng',-14,14,v=>v>0?'G'+v:v<0?'M'+(-v):'0'],
+  ['ev','Exposure compensation','rng',-6,6,v=>{if(!v)return '0';const a=Math.abs(v),w=a/3|0,f=a%3;return (v<0?'−':'+')+(w?w:'')+(w&&f?' ':'')+(f?f+'/3':'')}],
+  ['grain','Grain','sel',[['0','Off'],['1','Low'],['2','Medium'],['3','High']]]];
+const RDEF={base:'std',sat:0,hue:0,key:0,con:0,hcon:0,scon:0,sharp:0,shade:0,clar:0,hl:'off',sh:'off',pic:'0',wb:'auto',ab:0,gm:0,ev:0,grain:'0'};
+function recFn(Rp,a){const base=BASES[Rp.base]?fxer({id:'b',spec:BASES[Rp.base],amt:100}):null,hlS={off:0,auto:.3,weak:.25,medium:.5,strong:.8}[Rp.hl]||0,shS={off:0,low:.15,medium:.3,high:.45}[Rp.sh]||0;
+  const T8=new Float32Array(256),k=Rp.con*.1;
+  for(let v=0;v<256;v++){let x=v/255*2**(Rp.ev/3*.45);x=x<=0?0:x**(1-Rp.key*.07);
+    if(k>0){const c=Math.min(1,x),s=c*c*(3-2*c);x+=(s-c)*Math.min(1,k*1.6)}else if(k<0)x=.5+(x-.5)*(1+k);
+    x=x>=.5?.5+(x-.5)*(1+.06*Rp.hcon):.5-(.5-x)*(1+.06*Rp.scon);
+    if(x<.5&&x>0)x+=shS*1.6*x*(1-2*x)**2;if(x>.65){const e=x-.65;x=.65+e/(1+hlS*e*2)}T8[v]=Math.min(255,Math.max(0,x*255))}
+  const wbt={auto:0,daylight:0,shade:6,cloudy:4,tungsten:-10,fluor:-6}[Rp.wb]||0,amb=(wbt+Rp.ab)*1.6,grn=(Rp.gm+(Rp.wb==='fluor'?3:0))*1.4,sat=1+Rp.sat*.12,
+    ha=Rp.hue*5*Math.PI/180,hc=Math.cos(ha),hs=Math.sin(ha),vg=Rp.shade*.09-(+Rp.pic?.05:0),gr=(+Rp.grain)*6,q=v=>v<=0?0:v>=255?255:(v+.5)|0;
+  return (o,i,u,w)=>{const r=o[i],g=o[i+1],b=o[i+2];if(base)base(o,i,u,w);let R=o[i]+amb,G=o[i+1]+grn,B=o[i+2]-amb;
+    if(ha){const y=.299*R+.587*G+.114*B,I=.596*R-.274*G-.322*B,Q=.211*R-.523*G+.312*B,I2=I*hc-Q*hs,Q2=I*hs+Q*hc;R=y+.956*I2+.621*Q2;G=y-.272*I2-.647*Q2;B=y-1.106*I2+1.703*Q2}
+    if(sat!==1){const y=.299*R+.587*G+.114*B;R=y+(R-y)*sat;G=y+(G-y)*sat;B=y+(B-y)*sat}
+    R=T8[q(R)];G=T8[q(G)];B=T8[q(B)];
+    if(vg){const dx=u-.5,dy=w-.5,d=(dx*dx+dy*dy)*2,f=1-vg*(d<.2?0:((d-.2)/.8)**1.4);R*=f;G*=f;B*=f}
+    if(gr){const z=(Math.random()-.5)*gr;R+=z;G+=z;B+=z}
+    o[i]=r+(R-r)*a;o[i+1]=g+(G-g)*a;o[i+2]=b+(B-b)*a}}
+function blur(src,dst,tmp,W,H,r){for(let y=0;y<H;y++){const o=y*W;let s=0;for(let x=-r;x<=r;x++)s+=src[o+Math.min(W-1,Math.max(0,x))];
+    for(let x=0;x<W;x++){tmp[o+x]=s/(2*r+1);s+=src[o+Math.min(W-1,x+r+1)]-src[o+Math.max(0,x-r)]}}
+  for(let x=0;x<W;x++){let s=0;for(let y=-r;y<=r;y++)s+=tmp[Math.min(H-1,Math.max(0,y))*W+x];
+    for(let y=0;y<H;y++){dst[y*W+x]=s/(2*r+1);s+=tmp[Math.min(H-1,y+r+1)*W+x]-tmp[Math.max(0,y-r)*W+x]}}}
+function localC(o,W,H,r,amt,mid){if(!amt)return;const n=W*H,Y=new Float32Array(n),Bl=new Float32Array(n),Tm=new Float32Array(n);
+  for(let i=0;i<n;i++)Y[i]=.299*o[4*i]+.587*o[4*i+1]+.114*o[4*i+2];blur(Y,Bl,Tm,W,H,r);blur(Bl,Bl,Tm,W,H,r);
+  for(let i=0;i<n;i++){let d=(Y[i]-Bl[i])*amt;if(mid){const t=Y[i]/255;d*=4*t*(1-t)}o[4*i]+=d;o[4*i+1]+=d;o[4*i+2]+=d}}
+function applyEffect(fx,o,W,H){const f=fxer(fx);if(!f)return;applyFx(f,o,W,H);const F=fx.spec||FX[fx.id];
+  if(F&&F.rec){const a=fx.amt/100;localC(o,W,H,Math.max(1,Math.round(W/1600)),Math.max(-.9,F.rec.sharp*.35)*a,0);localC(o,W,H,Math.max(2,Math.round(W*.015)),F.rec.clar*.25*a,1)}}
+let recipes=null;try{recipes=JSON.parse(localStorage.getItem('mtl.recipes'))}catch(e){}
+if(!Array.isArray(recipes))recipes=[{...RDEF,id:'rec:reggie',name:"Reggie's Color Negative",base:'neg',sat:2,con:3,hcon:-4,scon:1,sharp:1,hl:'auto',sh:'medium',pic:'1',ab:6}];
+recipes=recipes.filter(r=>r&&typeof r.id==='string'&&r.id.startsWith('rec:')).map(r=>{const o={...RDEF,id:r.id,name:String(r.name||'Recipe').slice(0,40)};
+  for(const[k,,t,a]of RC){if(t==='sel'){if(a.some(([v])=>v===String(r[k])))o[k]=String(r[k])}else{const v=Math.round(+r[k]);if(Number.isFinite(v))o[k]=Math.max(k==='ab'||k==='gm'?-14:k==='ev'?-6:-4,Math.min(k==='ab'||k==='gm'?14:k==='ev'?6:4,v))}}return o});
+function recSave(){try{localStorage.setItem('mtl.recipes',JSON.stringify(recipes))}catch(e){}}
+function regLuts(){for(const k of Object.keys(FX))if(k.startsWith('lut:')||k.startsWith('rec:'))delete FX[k];luts.forEach(l=>FX[l.id]={name:l.name,lut:l});recipes.forEach(r=>FX[r.id]={name:r.name,rec:r})}
+function tiles(){regLuts();if(!FX[defFx.id])defFx={id:"none",amt:100};const all=[...FXL.map(f=>[f[0],f[1],0]),...recipes.map(r=>[r.id,r.name,2]),...luts.map(l=>[l.id,l.name,1])];
+  $('fxgrid').innerHTML=all.map(([id,nm,u])=>`<div class="fxw"><button class="fxt" type="button" data-fx="${esc(id)}" aria-pressed="false"><canvas width="96" height="96"></canvas><span>${esc(nm)}</span></button>${u?`<button class="x" type="button" data-rm="${esc(id)}" aria-label="Remove ${esc(nm)}">×</button>`:''}${u===2?`<button class="ed" type="button" data-ed="${esc(id)}" aria-label="Edit ${esc(nm)}">✎</button>`:''}</div>`).join('')
+    +`<button class="fxadd fxw" type="button" id="newrec"><b>+</b>New recipe</button><label class="fxadd fxw" for="lutf"><b>+</b>Add LUT<br>(.cube)</label>`;if(typeof syncFx==='function'&&targets)syncFx();clearTimeout(thT);thT=setTimeout(thumbs,60)}
 let thT=0;tiles();
 $('lutf').addEventListener('change',async e=>{const fs=[...e.target.files];e.target.value='';let ok=0,last=null,err='';
   for(const f of fs){try{if(f.size>40e6)throw 'file is too large';const l=parseCube(await f.text(),f.name);l.id='lut:'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);luts.push(l);ok++;last=l.id}catch(x){err=f.name+': '+(typeof x==='string'?x:'not a .cube LUT')}}
@@ -404,8 +470,27 @@ $('lutf').addEventListener('change',async e=>{const fs=[...e.target.files];e.tar
   const kept=lutSave();tiles();if(targets[cur])setFx(last,100);
   prog(`${ok} LUT${ok>1?'s':''} added`+(err?`; skipped ${err}`:'')+(kept?'':'. Too large to remember after you close this page.'))});
 $('fxgrid').addEventListener('click',e=>{const x=e.target.closest('[data-rm]');if(!x)return;e.stopPropagation();const id=x.dataset.rm;
-  luts=luts.filter(l=>l.id!==id);targets.forEach(t=>{if(t.fx.id===id)t.fx={id:'none',amt:100}});if(defFx.id===id)defFx={id:'none',amt:100};
-  lutSave();keepFx();tiles();strip();unready();sched();prog('LUT removed')},true);
+  luts=luts.filter(l=>l.id!==id);recipes=recipes.filter(r=>r.id!==id);recSave();targets.forEach(t=>{if(t.fx.id===id)t.fx={id:'none',amt:100}});if(defFx.id===id)defFx={id:'none',amt:100};
+  lutSave();keepFx();tiles();strip();unready();sched();prog(id.startsWith('rec:')?'Recipe removed':'LUT removed')},true);
+let editing=null,draft=null;
+$('rctl').innerHTML=RC.map(([k,n,t,a,b])=>t==='sel'?`<div class="rc sel"><label for="rc-${k}">${esc(n)}</label><output></output><select id="rc-${k}">${a.map(([v,l])=>`<option value="${v}">${esc(l)}</option>`).join('')}</select></div>`
+  :`<div class="rc"><label for="rc-${k}">${esc(n)}</label><output id="ro-${k}"></output><input type="range" id="rc-${k}" min="${t?a:-4}" max="${t?b:4}" step="1"></div>`).join('');
+const rfmt=(k,v)=>{const d=RC.find(c=>c[0]===k);return d[2]==='rng'?d[5](v):(v>0?'+':v<0?'−':'')+Math.abs(v)};
+function rsync(){for(const[k,,t]of RC){const el=$('rc-'+k);el.value=draft[k];if(t!=='sel')$('ro-'+k).textContent=rfmt(k,draft[k])}$('rname').value=draft.name}
+function openRec(id){const r=id&&recipes.find(x=>x.id===id);editing=id||'new';draft=r?{...r}:{...RDEF,name:'My recipe '+(recipes.length+1)};
+  FX.__draft={name:'Draft',rec:draft};rsync();$('rec').hidden=false;$('fxgrid').hidden=true;$('scard').classList.add('editing');$('fxname').textContent=r?'Editing recipe':'New recipe';
+  if(narrow)document.querySelector('.stagegrid').scrollIntoView({block:'start'});sched()}
+function closeRec(){editing=null;draft=null;delete FX.__draft;$('rec').hidden=true;$('fxgrid').hidden=false;$('scard').classList.remove('editing');syncFx();sched()}
+$('rctl').addEventListener('input',e=>{const k=e.target.id.slice(3),d=RC.find(c=>c[0]===k);if(!d||!draft)return;draft[k]=d[2]==='sel'?e.target.value:+e.target.value;
+  if(d[2]!=='sel')$('ro-'+k).textContent=rfmt(k,draft[k]);sched()});
+$('rname').addEventListener('input',e=>{if(draft)draft.name=e.target.value});
+$('rreset').addEventListener('click',()=>{if(!draft)return;const nm=draft.name;draft={...RDEF,name:nm};FX.__draft.rec=draft;rsync();sched()});
+$('rcancel').addEventListener('click',closeRec);
+$('rsave').addEventListener('click',()=>{if(!draft)return;const name=(draft.name||'').trim().slice(0,40)||'My recipe';let id=editing;
+  if(id==='new'){id='rec:'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);recipes.push({...draft,name,id})}else recipes=recipes.map(r=>r.id===id?{...draft,name,id}:r);
+  const wasNew=editing==='new';recSave();closeRec();tiles();if(targets[cur]&&(wasNew||curFx().id!==id))setFx(id,100);else{unready();strip();sched()}prog(`Recipe “${name}” saved`)});
+$('fxgrid').addEventListener('click',e=>{const ed=e.target.closest('[data-ed]');if(ed){e.stopPropagation();openRec(ed.dataset.ed);return}
+  if(e.target.closest('#newrec')){e.stopPropagation();openRec(null)}},true);
 function curFx(){const t=targets[cur];return t?t.fx:defFx}
 function syncFx(){const f=curFx(),many=targets.length>1;$('fxp').hidden=!targets.length;document.querySelector('.stagegrid').classList.toggle('solo',!targets.length);
   document.querySelectorAll('.fxt').forEach(b=>b.setAttribute('aria-pressed',b.dataset.fx===f.id?'true':'false'));
@@ -423,16 +508,16 @@ function thumbs(){if(!pv)return;if(!pv.sq){const s=pv.t.src,w=s.naturalWidth||s.
     const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(s,(w-m)/2,(h-m)/2,m,m,0,0,96,96);pv.sq=toLab(x.getImageData(0,0,96,96))}
   const{n,L,A,B}=pv.sq,g=grader(pv.t.st),base=new Uint8ClampedArray(n*4);
   for(let i=0;i<n;i++){g(L[i],A[i],B[i]);rgb(T[0],T[1],T[2],base,4*i);base[4*i+3]=255}
-  document.querySelectorAll('.fxt').forEach(b=>{const im=new ImageData(new Uint8ClampedArray(base),96,96);applyFx(fxer({id:b.dataset.fx,amt:100}),im.data,96,96);b.querySelector('canvas').getContext('2d').putImageData(im,0,0)})}
+  document.querySelectorAll('.fxt').forEach(b=>{const im=new ImageData(new Uint8ClampedArray(base),96,96);applyEffect({id:b.dataset.fx,amt:100},im.data,96,96);b.querySelector('canvas').getContext('2d').putImageData(im,0,0)})}
 function sched(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;render()})}
 function render(){if(!pv){meters(null,null);$('reads').textContent='';return}
   const t=pv.t,g=grader(t.st),o=pv.out.data,{n,L,A,B}=pv.lb,aL=[],aA=[],aB=[];
   for(let i=0;i<n;i++){g(L[i],A[i],B[i]);rgb(T[0],T[1],T[2],o,4*i);o[4*i+3]=255;if(i%7===0){aL.push(T[0]);aA.push(T[1]);aB.push(T[2])}}
-  applyFx(fxer(t.fx),o,pv.out.width,pv.out.height);$('cA').getContext('2d').putImageData(pv.out,0,0);clearTimeout(thT);thT=setTimeout(thumbs,140);
+  applyEffect(editing?{id:'__draft',amt:100}:t.fx,o,pv.out.width,pv.out.height);$('cA').getContext('2d').putImageData(pv.out,0,0);clearTimeout(thT);thT=setTimeout(thumbs,140);
   meters(t.st,stats(aL,aA,aB,aL.length));
-  $('reads').innerHTML=master?`<b>${esc(t.name)}</b> read as ${esc(vibe(t.st,t.pal).name)}; now matched to ${esc(master.name)}.`:`<b>${esc(t.name)}</b> reads as ${esc(vibe(t.st,t.pal).name)}. Select a master photo to apply its look.`}
+  $('reads').innerHTML=master?`<b>${esc(t.name)}</b> read as ${esc(vibe(t.st,t.pal).name)}; now matched to ${esc(master.name)}.`:`<b>${esc(t.name)}</b> reads as ${esc(vibe(t.st,t.pal).name)}. Pick an effect or recipe, or add a master photo to match its colours.`}
 
-function renderMaster(){$('mcard').classList.toggle('none',!master);$('mrep').textContent=master?'Replace':'Choose';if(!master){$('msrc').textContent='';upd();render();return}const v=vibe(master.st,master.pal);master.name=v.name;$('mthumb').src=master.thumb||'';
+function renderMaster(){$('mcard').classList.toggle('none',!master);$('mrep').textContent=master?'Replace':'Choose';$('mclear').hidden=!master;$('dadj').hidden=!master;if(!master){$('msrc').textContent='';upd();render();return}const v=vibe(master.st,master.pal);master.name=v.name;$('mthumb').src=master.thumb||'';
   $('lname').textContent=v.name;$('tags').innerHTML=v.tags.map(t=>`<li>${esc(t)}</li>`).join('');
   $('pbar').innerHTML=master.pal.map(p=>`<i style="flex:${p.s.toFixed(4)};background:${p.hex}"></i>`).join('');
   $('sw').innerHTML=master.pal.map(p=>`<li><i style="background:${p.hex}"></i>${p.hex}<span class="n">${Math.round(p.s*100)}%</span></li>`).join('');
@@ -464,11 +549,12 @@ async function addFiles(fs){fs=fs.filter(f=>f.type.startsWith('image/'));if(!fs.
   ready=null;if(targets.every(t=>t.sample))targets=[];const first=targets.length;let bad=0;busy=true;upd();
   for(let k=0;k<fs.length;k++){prog(`Adding ${k+1} of ${fs.length}…`,k/fs.length);await tick();
     try{addTarget(await loadImg(fs[k]),fs[k].name,false)}catch(e){bad++}}
-  busy=false;pv=null;select(first);prog(bad?`${bad} file${bad>1?'s':''} could not be read`:`${fs.length-bad} added. `+(master?'Ready to download.':'Now choose a master photo.'))}
+  busy=false;pv=null;select(first);prog(bad?`${bad} file${bad>1?'s':''} could not be read`:`${fs.length-bad} added. `+(master?'Ready to download.':'Pick an effect or recipe, or add a master photo.'))}
 async function masterFile(f){if(!f||!f.type.startsWith('image/'))return;try{setMaster(await loadImg(f),'Master: '+f.name);pv&&render()}catch(e){prog('Could not read that image')}}
 
 $('tf').addEventListener('change',e=>{const fs=[...e.target.files];e.target.value='';addFiles(fs)});
 $('mf').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';masterFile(f)});
+$('mclear').addEventListener('click',()=>{if(busy)return;master=null;try{localStorage.removeItem('mtl.master2')}catch(e){}renderMaster();unready();prog('Master cleared. Effects and recipes still apply.')});
 $('clear').addEventListener('click',()=>{if(busy)return;ready=null;targets=[];select(-1);prog('')});
 for(const[id,fn]of[['mcard',fs=>masterFile(fs[0])],['scard',addFiles]]){const el=$(id);
   el.addEventListener('dragover',e=>{e.preventDefault();el.classList.add('over')});el.addEventListener('dragleave',()=>el.classList.remove('over'));
@@ -497,7 +583,7 @@ const base=n=>(n.replace(/\.[^.]+$/,'').replace(/[^\w\- ]+/g,'').trim().slice(0,
 function names(){const u=new Set();return targets.map(t=>{let b=base(t.name)+'-matched',n=b,k=2;while(u.has(n))n=b+'-'+k++;u.add(n);return n+'.jpg'})}
 async function full(t){const v=$('size').value,F=px(t.src,v==='full'?8000:+v,16e6),d=F.d.data,g=grader(t.st);
   for(let i=0;i<d.length;i+=4){lab(d[i],d[i+1],d[i+2]);g(T[0],T[1],T[2]);rgb(T[0],T[1],T[2],d,i)}
-  applyFx(fxer(t.fx),d,F.w,F.h);F.c.getContext('2d').putImageData(F.d,0,0);const b=await new Promise(r=>F.c.toBlob(r,'image/jpeg',.92));F.c.width=0;if(!b)throw {code:'render'};return b}
+  applyEffect(t.fx,d,F.w,F.h);F.c.getContext('2d').putImageData(F.d,0,0);const b=await new Promise(r=>F.c.toBlob(r,'image/jpeg',.92));F.c.width=0;if(!b)throw {code:'render'};return b}
 function why(e){return e&&e.code==='declined'?'Download cancelled':e&&e.code==='rate_limited'?'A save prompt is already open':e&&e.code==='render'?'This photo is too large for this device; try a smaller size':'Could not save here'}
 async function run(fn){if(busy||!dl)return;busy=true;upd();try{await fn()}catch(e){prog(why(e))}busy=false;upd()}
 function zipAll(){return run(async()=>{const n=targets.length,nm=names(),files=[];
@@ -536,7 +622,7 @@ $('dmood').open=!narrow;
 syncCtl();upd();
 let saved=null;try{saved=JSON.parse(localStorage.getItem('mtl.master2'))}catch(e){}
 if(saved&&saved.st&&Array.isArray(saved.pal)&&saved.pal.length){master=saved;renderMaster();$('msrc').textContent='Master: the look you set last time.'}else renderMaster();
-select(-1);prog(master?'Select photos to apply the look.':'Start by choosing a master photo.');
+select(-1);prog(master?'Select photos to apply the look.':'Select photos to start. A master photo is optional.');
 }
 </script>
 </body>
