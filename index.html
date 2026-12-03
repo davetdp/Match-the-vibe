@@ -83,19 +83,30 @@ details[open]>summary::after{transform:rotate(-135deg)}
 .fxadd{display:grid;place-content:center;gap:2px;min-height:120px;border:2px dashed var(--line);border-radius:10px;color:var(--mute);font:500 13px/1.25 Archivo,sans-serif;text-align:center;cursor:pointer;padding:6px}
 .fxadd b{font-size:26px;line-height:1;color:var(--ink);font-weight:500}
 .fxw .ed{position:absolute;top:3px;left:3px;width:28px;height:28px;border-radius:50%;border:2px solid var(--panel);background:var(--panel);color:var(--ink);font:600 14px/1 Archivo,sans-serif;cursor:pointer;display:grid;place-items:center;padding:0}
-.rec{display:flex;flex-direction:column;gap:2px;flex:1 1 auto;min-height:0;overflow-y:auto;padding:2px 4px 8px 2px}
-.rec[hidden],.fxgrid[hidden]{display:none}
-.rec .nm{display:grid;gap:4px;font-size:14px;font-weight:500;margin-bottom:6px}
-.rec input[type=text]{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:16px Archivo,sans-serif;width:100%}
-.rc{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 8px;font-size:14px}
+.modal{position:fixed;inset:0;z-index:30;background:rgb(0 0 0/.55);display:grid;place-items:center;padding:24px}
+.modal[hidden]{display:none}
+.sheet{background:var(--panel);color:var(--ink);border-radius:16px;width:min(780px,100%);max-height:min(90vh,920px);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px rgb(0 0 0/.35)}
+.mhead{display:flex;align-items:center;gap:10px;padding:14px 16px 14px 22px;border-bottom:1px solid var(--line)}
+.mhead h2{margin-right:auto;font-size:22px}
+.mhead .close{font-size:28px;line-height:1;width:44px;padding:0}
+.mbody{overflow-y:auto;padding:18px 22px 22px;flex:1 1 auto;overscroll-behavior:contain}
+.nm{display:grid;gap:6px;font-size:15px;font-weight:700;margin-bottom:16px}
+.nm input{min-height:48px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:17px Archivo,sans-serif;width:100%}
+.rgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 32px}
+.rc{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 10px;font-size:16px;padding:6px 0;border-bottom:1px solid var(--line)}
 .rc label{font-weight:500}
-.rc output{color:var(--mute);font-variant-numeric:tabular-nums;min-width:3ch;text-align:right}
-.rc input[type=range]{grid-column:1/-1;height:36px}
-.rc select{grid-column:1/-1;min-height:40px;margin:2px 0 8px;width:100%}
+.rc output{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums;min-width:3ch;text-align:right}
+.rc input[type=range]{grid-column:1/-1;height:40px}
+.rc select{grid-column:1/-1;min-height:44px;margin:6px 0 4px;width:100%;font-size:16px}
 .rc.sel output{display:none}
-.recbar{display:flex;flex-wrap:wrap;gap:8px;position:sticky;bottom:-8px;background:var(--panel);padding:10px 0 8px;margin-top:6px;border-top:1px solid var(--line)}
-.recbar .btn{flex:1 1 auto;padding:0 12px}
-#scard.editing .fxscope,#scard.editing .fxrow{display:none}
+.mfoot{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 22px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.mfoot .sp{flex:1}
+.danger{color:var(--acc)}
+.fxw.flash .fxt{animation:flash 1.2s ease-out 2}
+@keyframes flash{50%{border-color:var(--acc);box-shadow:0 0 0 4px rgb(196 50 29/.25)}}
+@media(max-width:700px){.modal{padding:0;place-items:stretch}.sheet{width:100%;max-height:none;height:100%;border-radius:0}
+  .rgrid{grid-template-columns:minmax(0,1fr)}.mbody{padding:16px}.mhead{padding:10px 8px 10px 16px}.mfoot{padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+  .mfoot .btn{flex:1 1 auto}.mfoot .sp{display:none}}
 .fxadd:hover{border-color:var(--mute)}
 #lutf:focus-visible+.fxgrid .fxadd{outline:3px solid var(--acc)}
 .fxt canvas{width:100%;aspect-ratio:1;border-radius:6px;display:block;background:#000}
@@ -164,9 +175,6 @@ select{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--
   .fxp{height:auto!important}
   .fxgrid{display:flex;flex:none;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;padding:2px 2px 6px}
   .fxw{flex:none;width:80px;scroll-snap-align:start}
-  #scard.editing .viewwrap{position:sticky;top:0;z-index:4;background:var(--panel);padding:6px 0 8px;margin:0 -2px}
-  .rec{overflow:visible}
-  .recbar{bottom:calc(118px + env(safe-area-inset-bottom))}
   .fxadd{min-height:0;height:100%}
   .fxscope{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px}
   .desk-only{display:none}
@@ -176,7 +184,7 @@ select{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--
   .dstat{grid-column:1/-1;flex:none}
   .dock .btn{width:100%;min-height:48px}
 }
-@media(prefers-reduced-motion:reduce){.btn.go{animation:none}.tr em,.prog i,summary::after{transition:none}}
+@media(prefers-reduced-motion:reduce){.fxw.flash .fxt{animation:none}.btn.go{animation:none}.tr em,.prog i,summary::after{transition:none}}
 </style>
 </head>
 <body>
@@ -240,11 +248,6 @@ select{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--
         <div class="seg" role="group" aria-label="Apply effect to"><button type="button" data-s="all">All photos</button><button type="button" data-s="one">This photo</button></div></div>
       <input type="file" id="lutf" multiple class="sr" aria-label="Add LUT files (.cube)">
       <div class="fxgrid" id="fxgrid" role="group" aria-label="Effects"></div>
-      <div class="rec" id="rec" hidden>
-        <label class="nm">Recipe name<input type="text" id="rname" maxlength="40" autocomplete="off"></label>
-        <div id="rctl"></div>
-        <div class="recbar"><button class="btn pri" id="rsave" type="button">Save recipe</button><button class="btn" id="rcancel" type="button">Cancel</button><button class="btn ghost" id="rreset" type="button">Reset</button></div>
-      </div>
       <div class="fxrow" id="fxrow" hidden><label for="fxamt">Effect strength <output id="fxo">100%</output></label><input type="range" id="fxamt" min="0" max="100" value="100"></div>
     </div>
     </div>
@@ -290,6 +293,22 @@ select{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--
   <p>The master look is remembered on this device. Save look exports it as a file you can load later or share with someone else.</p>
 </footer>
 
+<div class="modal" id="recm" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="rect">
+    <div class="mhead"><h2 id="rect">New recipe</h2><button class="btn ghost close" id="rclose" type="button" aria-label="Close">×</button></div>
+    <div class="mbody">
+      <label class="nm">Recipe name<input type="text" id="rname" maxlength="40" autocomplete="off"></label>
+      <div id="rctl" class="rgrid"></div>
+    </div>
+    <div class="mfoot">
+      <button class="btn ghost danger" id="rdel" type="button" hidden>Delete</button>
+      <button class="btn ghost" id="rreset" type="button">Reset</button>
+      <span class="sp"></span>
+      <button class="btn" id="rcancel" type="button">Cancel</button>
+      <button class="btn pri" id="rsave" type="button">Save recipe</button>
+    </div>
+  </div>
+</div>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -478,17 +497,24 @@ $('rctl').innerHTML=RC.map(([k,n,t,a,b])=>t==='sel'?`<div class="rc sel"><label 
 const rfmt=(k,v)=>{const d=RC.find(c=>c[0]===k);return d[2]==='rng'?d[5](v):(v>0?'+':v<0?'−':'')+Math.abs(v)};
 function rsync(){for(const[k,,t]of RC){const el=$('rc-'+k);el.value=draft[k];if(t!=='sel')$('ro-'+k).textContent=rfmt(k,draft[k])}$('rname').value=draft.name}
 function openRec(id){const r=id&&recipes.find(x=>x.id===id);editing=id||'new';draft=r?{...r}:{...RDEF,name:'My recipe '+(recipes.length+1)};
-  FX.__draft={name:'Draft',rec:draft};rsync();$('rec').hidden=false;$('fxgrid').hidden=true;$('scard').classList.add('editing');$('fxname').textContent=r?'Editing recipe':'New recipe';
-  if(narrow)document.querySelector('.stagegrid').scrollIntoView({block:'start'});sched()}
-function closeRec(){editing=null;draft=null;delete FX.__draft;$('rec').hidden=true;$('fxgrid').hidden=false;$('scard').classList.remove('editing');syncFx();sched()}
+  rsync();$('rect').textContent=r?'Edit recipe':'New recipe';$('rdel').hidden=!r;$('recm').hidden=false;document.body.style.overflow='hidden';
+  $('recm').querySelector('.mbody').scrollTop=0;if(!coarse)setTimeout(()=>$('rname').focus(),30)}
+function closeRec(){editing=null;draft=null;$('recm').hidden=true;document.body.style.overflow=''}
 $('rctl').addEventListener('input',e=>{const k=e.target.id.slice(3),d=RC.find(c=>c[0]===k);if(!d||!draft)return;draft[k]=d[2]==='sel'?e.target.value:+e.target.value;
-  if(d[2]!=='sel')$('ro-'+k).textContent=rfmt(k,draft[k]);sched()});
+  if(d[2]!=='sel')$('ro-'+k).textContent=rfmt(k,draft[k])});
 $('rname').addEventListener('input',e=>{if(draft)draft.name=e.target.value});
-$('rreset').addEventListener('click',()=>{if(!draft)return;const nm=draft.name;draft={...RDEF,name:nm};FX.__draft.rec=draft;rsync();sched()});
-$('rcancel').addEventListener('click',closeRec);
+$('rreset').addEventListener('click',()=>{if(!draft)return;const nm=draft.name;draft={...RDEF,name:nm};rsync()});
+$('rcancel').addEventListener('click',closeRec);$('rclose').addEventListener('click',closeRec);
+$('recm').addEventListener('click',e=>{if(e.target===$('recm'))closeRec()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('recm').hidden)closeRec()});
+$('rdel').addEventListener('click',()=>{const id=editing;if(!id||id==='new')return;const nm=(recipes.find(r=>r.id===id)||{}).name||'Recipe';
+  recipes=recipes.filter(r=>r.id!==id);targets.forEach(t=>{if(t.fx.id===id)t.fx={id:'none',amt:100}});if(defFx.id===id)defFx={id:'none',amt:100};
+  recSave();keepFx();closeRec();tiles();strip();unready();sched();prog(`Recipe “${nm}” deleted`)});
 $('rsave').addEventListener('click',()=>{if(!draft)return;const name=(draft.name||'').trim().slice(0,40)||'My recipe';let id=editing;
   if(id==='new'){id='rec:'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);recipes.push({...draft,name,id})}else recipes=recipes.map(r=>r.id===id?{...draft,name,id}:r);
-  const wasNew=editing==='new';recSave();closeRec();tiles();if(targets[cur]&&(wasNew||curFx().id!==id))setFx(id,100);else{unready();strip();sched()}prog(`Recipe “${name}” saved`)});
+  const wasNew=editing==='new';recSave();closeRec();tiles();unready();strip();sched();
+  const w=document.querySelector(`.fxt[data-fx="${id}"]`);if(w){const p=w.parentNode;p.classList.add('flash');p.scrollIntoView({block:'nearest',inline:'nearest'});setTimeout(()=>p.classList.remove('flash'),2600)}
+  prog(wasNew?`Recipe “${name}” saved. Tap its tile to apply it.`:`Recipe “${name}” updated`)});
 $('fxgrid').addEventListener('click',e=>{const ed=e.target.closest('[data-ed]');if(ed){e.stopPropagation();openRec(ed.dataset.ed);return}
   if(e.target.closest('#newrec')){e.stopPropagation();openRec(null)}},true);
 function curFx(){const t=targets[cur];return t?t.fx:defFx}
@@ -513,7 +539,7 @@ function sched(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;render()})}
 function render(){if(!pv){meters(null,null);$('reads').textContent='';return}
   const t=pv.t,g=grader(t.st),o=pv.out.data,{n,L,A,B}=pv.lb,aL=[],aA=[],aB=[];
   for(let i=0;i<n;i++){g(L[i],A[i],B[i]);rgb(T[0],T[1],T[2],o,4*i);o[4*i+3]=255;if(i%7===0){aL.push(T[0]);aA.push(T[1]);aB.push(T[2])}}
-  applyEffect(editing?{id:'__draft',amt:100}:t.fx,o,pv.out.width,pv.out.height);$('cA').getContext('2d').putImageData(pv.out,0,0);clearTimeout(thT);thT=setTimeout(thumbs,140);
+  applyEffect(t.fx,o,pv.out.width,pv.out.height);$('cA').getContext('2d').putImageData(pv.out,0,0);clearTimeout(thT);thT=setTimeout(thumbs,140);
   meters(t.st,stats(aL,aA,aB,aL.length));
   $('reads').innerHTML=master?`<b>${esc(t.name)}</b> read as ${esc(vibe(t.st,t.pal).name)}; now matched to ${esc(master.name)}.`:`<b>${esc(t.name)}</b> reads as ${esc(vibe(t.st,t.pal).name)}. Pick an effect or recipe, or add a master photo to match its colours.`}
 
