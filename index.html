@@ -320,6 +320,7 @@ select option{background:var(--panel);color:var(--ink)}
   .fxt span{font-size:13px}
   body.has #pbar,body.has #msrc,body.has #dmood,body.has #mcard .tags,body.has .mimg .rep{display:none}
   body.has #mcard .chead{margin-bottom:10px}
+  #scard .chead{flex-wrap:nowrap;gap:6px}#scard .chead h2{min-width:0;white-space:nowrap}#scard .cnt{display:none}#scard .chead .btn{padding:0 14px}.xs-hide{display:none}
   body.has .mtop{grid-template-columns:60px minmax(0,1fr)}
   body.has .lookname{font-size:20px;margin:0}
   body.has #mcard.none .mtop{grid-template-columns:minmax(0,1fr)}
@@ -382,7 +383,7 @@ select option{background:var(--panel);color:var(--ink)}
       <h2 id="sh">Your photos</h2>
       <span class="cnt" id="cnt"></span>
       <button class="btn ghost" id="clear" type="button" hidden>Clear all</button>
-      <label class="btn pri" for="tf">Add photos</label>
+      <label class="btn pri addb" for="tf" aria-label="Add photos"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Add<span class="xs-hide"> photos</span></label>
       <input type="file" id="tf" accept="image/*" multiple class="sr">
     </div>
     <div class="stagegrid">
