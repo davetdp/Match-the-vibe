@@ -728,7 +728,11 @@ function sampleImg(){const W=1500,H=1000,c=document.createElement('canvas');c.wi
   x.fillStyle='#b8302a';x.beginPath();x.moveTo(W*.52,H*.79);x.lineTo(W*.62,H*.79);x.lineTo(W*.6,H*.815);x.lineTo(W*.54,H*.815);x.fill();
   x.fillStyle='#f3efe4';x.beginPath();x.moveTo(W*.572,H*.66);x.lineTo(W*.572,H*.785);x.lineTo(W*.535,H*.785);x.fill();x.fillStyle='#e7c36a';x.beginPath();x.moveTo(W*.576,H*.68);x.lineTo(W*.576,H*.785);x.lineTo(W*.61,H*.785);x.fill();
   const d=x.getImageData(0,0,W,H),p=d.data;for(let i=0;i<p.length;i+=4){const z=(r()-.5)*12;p[i]+=z;p[i+1]+=z;p[i+2]+=z}x.putImageData(d,0,0);return c}
-function addSample(){addTarget(sampleImg(),'Sample photo',true)}
+let sampleSrc=null;
+function loadSample(){return new Promise(res=>{const im=new Image();let fin=false;const done=ok=>{if(fin)return;fin=true;
+  if(ok){try{const c=document.createElement('canvas');c.width=c.height=1;const x=c.getContext('2d');x.drawImage(im,0,0,1,1);x.getImageData(0,0,1,1);sampleSrc=im}catch(e){}}res()};
+  im.onload=()=>done(1);im.onerror=()=>done(0);setTimeout(()=>done(0),6000);im.src='sample.jpg'})}
+function addSample(){addTarget(sampleSrc||sampleImg(),'Sample photo',true)}
 function keepFx(){try{localStorage.setItem('mtl.fx',JSON.stringify(defFx));localStorage.setItem('mtl.fxone',applyAll?'0':'1')}catch(e){}}
 function setFx(id,amt){const t=targets[cur];if(!t)return;const fx={id,amt};
   if(applyAll){targets.forEach(x=>x.fx={...fx});defFx={...fx}}else t.fx=fx;keepFx();unready();syncFx();strip();sched()}
@@ -748,7 +752,7 @@ function render(){if(!pv){meters(null,null);$('reads').textContent='';return}
   for(let i=0;i<n;i++){g(L[i],A[i],B[i]);rgb(T[0],T[1],T[2],o,4*i);o[4*i+3]=255;if(i%7===0){aL.push(T[0]);aA.push(T[1]);aB.push(T[2])}}
   applyEffect(t.fx,o,pv.out.width,pv.out.height);$('cA').getContext('2d').putImageData(pv.out,0,0);clearTimeout(thT);thT=setTimeout(thumbs,140);
   meters(t.st,stats(aL,aA,aB,aL.length));
-  $('reads').innerHTML=t.sample?`This is a <b>sample photo</b> made on your device, so you can try looks straight away. Select your own photos to replace it.`:master?`<b>${esc(t.name)}</b> read as ${esc(vibe(t.st,t.pal).name)}; now matched to ${esc(master.name)}.`:`<b>${esc(t.name)}</b> reads as ${esc(vibe(t.st,t.pal).name)}. Pick an effect or recipe, or add a master photo to match its colours.`}
+  $('reads').innerHTML=t.sample?`This is a <b>sample photo</b>${sampleSrc&&t.src===sampleSrc?' by Lorena Pop on Unsplash':''}, so you can try looks straight away. Select your own photos to replace it.`:master?`<b>${esc(t.name)}</b> read as ${esc(vibe(t.st,t.pal).name)}; now matched to ${esc(master.name)}.`:`<b>${esc(t.name)}</b> reads as ${esc(vibe(t.st,t.pal).name)}. Pick an effect or recipe, or add a master photo to match its colours.`}
 
 function tint(){const r=document.documentElement.style;if(!master||!master.pal||!master.pal.length){['--o1','--o2','--o3'].forEach(k=>r.removeProperty(k));return}
   const p=[...master.pal].sort((x,y)=>y.C-x.C);[0,1,2].forEach(k=>r.setProperty('--o'+(k+1),(p[k]||p[0]).hex))}
@@ -857,7 +861,7 @@ $('dmood').open=!narrow;
 syncCtl();upd();
 let saved=null;try{saved=JSON.parse(localStorage.getItem('mtl.master2'))}catch(e){}
 if(saved&&saved.st&&Array.isArray(saved.pal)&&saved.pal.length){master=saved;renderMaster();$('msrc').textContent='Master: the look you set last time.'}else renderMaster();
-addSample();select(0);tab(String(defFx.id).startsWith('rec:')?'rec':master?'match':'fx');prog(master?'Showing a sample photo with your look. Select your own photos to apply it.':'Showing a sample photo. Try a look, then select your own photos.');
+select(-1);loadSample().then(()=>{if(!targets.length){addSample();pv=null;select(0)}});tab(String(defFx.id).startsWith('rec:')?'rec':master?'match':'fx');prog(master?'Showing a sample photo with your look. Select your own photos to apply it.':'Showing a sample photo. Try a look, then select your own photos.');
 }
 </script>
 </body>
