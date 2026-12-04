@@ -137,24 +137,25 @@ details[open]>:not(summary){animation:rise .4s var(--ease) both}
 .mv{text-align:right;font-variant-numeric:tabular-nums;color:var(--mute)}
 .legend,.note{font-size:13px;color:var(--mute);margin:6px 0 0}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
-.stagegrid{display:grid;grid-template-columns:minmax(0,1fr) 236px;gap:16px;align-items:start}
+.stagegrid{display:grid;grid-template-columns:minmax(0,1fr) 264px;gap:16px;align-items:start}
+.stagecol{display:grid;gap:0;min-width:0}
 .viewwrap{background:light-dark(rgb(20 20 26/.08),rgb(0 0 0/.35));border-radius:20px;padding:12px;display:flex;justify-content:center;box-shadow:inset 0 1px 3px rgb(0 0 0/.18),inset 0 0 0 1px var(--line)}
 .fxp{display:flex;flex-direction:column;gap:10px;min-height:0}
 .fxhead{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
 .fxhead h3{margin:0;font-size:17px;letter-spacing:-.01em}
 .fxhead output{font-size:13px;color:var(--mute);text-align:right}
-.fxgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:8px;overflow-y:auto;flex:1 1 auto;min-height:150px;padding:3px;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--mute) 40%,transparent) transparent;mask-image:linear-gradient(180deg,#000 calc(100% - 22px),transparent)}
-.fxt{display:grid;gap:5px;padding:5px;border:1.5px solid transparent;border-radius:14px;background:var(--chip);color:var(--ink);font:500 13px/1.2 var(--f);cursor:pointer;text-align:center;box-shadow:inset 0 1px 0 var(--ghi);transition:transform .25s var(--spring),border-color .2s,box-shadow .25s var(--ease),background .2s}
+.fxgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-content:start;gap:6px;padding:3px}
+.fxt{display:grid;gap:4px;padding:4px;border:1.5px solid transparent;border-radius:14px;background:var(--chip);color:var(--ink);font:500 13px/1.2 var(--f);cursor:pointer;text-align:center;box-shadow:inset 0 1px 0 var(--ghi);transition:transform .25s var(--spring),border-color .2s,box-shadow .25s var(--ease),background .2s}
 .fxt:hover{transform:translateY(-2px);background:var(--chiph);box-shadow:inset 0 1px 0 var(--ghi),0 10px 20px -12px rgb(0 0 0/.45)}
 .fxt:active{transform:scale(.96)}
 .fxw{position:relative;display:grid;animation:pop .45s var(--ease) both}
 .fxw:nth-child(2){animation-delay:.03s}.fxw:nth-child(3){animation-delay:.06s}.fxw:nth-child(4){animation-delay:.09s}.fxw:nth-child(5){animation-delay:.12s}.fxw:nth-child(6){animation-delay:.15s}.fxw:nth-child(7){animation-delay:.18s}.fxw:nth-child(8){animation-delay:.21s}.fxw:nth-child(9){animation-delay:.24s}.fxw:nth-child(10){animation-delay:.27s}.fxw:nth-child(n+11){animation-delay:.3s}
-.fxw .x{top:4px;right:4px;width:28px;height:28px;font-size:15px;opacity:.85}
-.fxadd{display:grid;place-content:center;gap:4px;min-height:120px;border:1.5px dashed color-mix(in srgb,var(--mute) 40%,transparent);border-radius:14px;background:transparent;color:var(--mute);font:500 13px/1.25 var(--f);text-align:center;cursor:pointer;padding:6px;transition:border-color .2s,color .2s,background .2s}
+.fxw .x{top:2px;right:2px;width:26px;height:26px;font-size:14px;opacity:.85}
+.fxadd{display:grid;place-content:center;gap:2px;min-height:92px;border:1.5px dashed color-mix(in srgb,var(--mute) 40%,transparent);border-radius:14px;background:transparent;color:var(--mute);font:500 13px/1.25 var(--f);text-align:center;cursor:pointer;padding:6px;transition:border-color .2s,color .2s,background .2s}
 .fxadd b{font-size:26px;line-height:1;color:var(--ink);font-weight:400;transition:transform .3s var(--spring),color .2s}
 .fxadd:hover{border-color:var(--acc);color:var(--ink);background:var(--chip)}
 .fxadd:hover b{transform:rotate(90deg) scale(1.1);color:var(--acc)}
-.fxw .ed{position:absolute;top:4px;left:4px;width:28px;height:28px;border-radius:50%;padding:0;cursor:pointer;display:grid;place-items:center}
+.fxw .ed{position:absolute;top:2px;left:2px;width:26px;height:26px;border-radius:50%;padding:0;cursor:pointer;display:grid;place-items:center}
 .fxw .ed svg{width:14px;height:14px}
 .x,.fxw .ed{background:rgb(15 15 18/.62);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgb(255 255 255/.22);color:#fff;transition:transform .2s var(--spring),background .2s}
 .x:hover,.fxw .ed:hover{transform:scale(1.12);background:rgb(15 15 18/.85)}
@@ -194,7 +195,7 @@ details[open]>:not(summary){animation:rise .4s var(--ease) both}
 @keyframes sheetup{from{transform:translateY(40px);opacity:0}}
 #lutf:focus-visible+.fxgrid .fxadd{outline:3px solid var(--acc)}
 .fxt canvas{width:100%;aspect-ratio:1;border-radius:10px;display:block;background:#000}
-.fxt span{padding:1px 0 3px}
+.fxt span{padding:0 0 2px;font-size:12px;line-height:1.2;letter-spacing:-.015em;overflow-wrap:normal;hyphens:auto}
 .fxt[aria-pressed=true]{border-color:var(--acc);background:var(--chiph);box-shadow:inset 0 1px 0 var(--ghi),0 0 0 4px color-mix(in srgb,var(--acc) 16%,transparent),0 12px 24px -14px color-mix(in srgb,var(--acc) 80%,transparent)}
 .fxt[aria-pressed=true] span{font-weight:700}
 .fxt:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
@@ -227,7 +228,8 @@ details[open]>:not(summary){animation:rise .4s var(--ease) both}
 .ctrls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 28px;margin-top:8px}
 .ctl label{display:flex;justify-content:space-between;font-size:15px;font-weight:500}
 .ctl output{font-variant-numeric:tabular-nums;color:var(--mute)}
-.ctl small{display:block;font-size:13px;color:var(--mute);line-height:1.35;margin-top:-6px}
+.ctl small{display:block;font-size:13px;color:var(--mute);line-height:1.35;margin:2px 0 -8px}
+.ctl{padding-bottom:2px}
 /* glass range sliders */
 input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;margin:0;background:transparent;cursor:pointer;accent-color:var(--acc)}
 input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:6px;background:var(--track);box-shadow:inset 0 1px 2px rgb(0 0 0/.2)}
@@ -282,6 +284,16 @@ select option{background:var(--panel);color:var(--ink)}
 .mnone p{margin:0;font-size:14px;color:var(--mute);line-height:1.45}
 /* sample tag in strip */
 .ti.smp::before{content:"Sample";position:absolute;z-index:1;left:4px;top:4px;font-size:11px;font-weight:700;line-height:1.5;color:#fff;background:var(--acc);padding:0 6px;border-radius:6px;pointer-events:none}
+.fxcur{border:1px solid var(--line);background:var(--chip);color:var(--ink);font:600 12.5px var(--f);border-radius:99px;padding:3px 10px;cursor:pointer;max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transition:background .2s,border-color .2s}
+.fxcur:hover:not(:disabled){border-color:var(--acc)}
+.fxcur:disabled{cursor:default;color:var(--mute);background:transparent;border-color:transparent}
+.fxonly{font-size:12.5px;color:var(--acc);font-weight:600}
+.fxonly[hidden]{display:none}
+.rprev{position:sticky;top:-18px;z-index:3;display:flex;justify-content:center;margin:-18px -24px 16px;padding:12px 24px;background:var(--glass2);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-bottom:1px solid var(--line)}
+.rprev[hidden]{display:none}
+.rprev canvas{display:block;max-width:100%;max-height:min(34vh,300px);border-radius:12px;box-shadow:0 10px 30px -14px rgb(0 0 0/.6)}
+.rprev .lab{left:36px;top:20px}
+.dock{position:sticky;bottom:12px;z-index:6;border:1px solid var(--gline);border-radius:20px;padding:10px 12px 10px 16px;background:linear-gradient(150deg,var(--sheen),transparent 40%),var(--glass2);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);box-shadow:inset 0 1px 0 var(--ghi),0 16px 36px -14px rgb(0 0 0/.45)}
 @media(max-width:700px){
   .top p{font-size:15px}
   .card{padding:14px;border-radius:20px}
@@ -300,6 +312,12 @@ select option{background:var(--panel);color:var(--ink)}
   .fxadd{min-height:0;height:100%}
   .fxscope{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px}
   .desk-only{display:none}
+  .stagecol{display:contents}
+  .viewwrap{position:sticky;top:0;z-index:4;margin:0 -14px;padding:8px 14px;background:var(--glass2);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-radius:0 0 16px 16px}
+  body:not(.has) .dock .mobile-only{display:none}
+  body:not(.has) .dock{grid-template-columns:minmax(0,1fr)}
+  .rprev{top:-16px;margin:-16px -16px 14px;padding:10px 16px}.rprev .lab{left:26px;top:18px}
+  .fxt span{font-size:13px}
   body.has #pbar,body.has #msrc,body.has #dmood,body.has #mcard .tags,body.has .mimg .rep{display:none}
   body.has #mcard .chead{margin-bottom:10px}
   body.has .mtop{grid-template-columns:60px minmax(0,1fr)}
@@ -364,24 +382,28 @@ select option{background:var(--panel);color:var(--ink)}
       <h2 id="sh">Your photos</h2>
       <span class="cnt" id="cnt"></span>
       <button class="btn ghost" id="clear" type="button" hidden>Clear all</button>
-      <label class="btn pri" for="tf">Select photos</label>
+      <label class="btn pri" for="tf">Add photos</label>
       <input type="file" id="tf" accept="image/*" multiple class="sr">
     </div>
     <div class="stagegrid">
+    <div class="stagecol">
     <div class="viewwrap">
       <div class="view" id="view">
         <canvas id="cA"></canvas><canvas id="cB"></canvas>
         <span class="lab" style="left:10px">Before</span><span class="lab" style="right:10px">After</span>
         <div class="handle" id="hdl" style="left:50%"></div>
         <input type="range" id="cmp" min="0" max="100" value="50" aria-label="Before and after divider">
-        <label class="empty" id="empty" for="tf" hidden><b>Select photos</b><span>Choose as many as you like.</span></label>
+        <label class="empty" id="empty" for="tf" hidden><b>Add photos</b><span>Choose as many as you like.</span></label>
       </div>
     </div>
+    <div class="strip" id="strip" aria-label="Selected photos"></div>
+    <p class="reads" id="reads"></p>
+    </div>
     <div class="fxp" id="fxp" data-tab="fx" aria-labelledby="fxh">
-      <div class="fxhead"><h3 id="fxh">Look</h3><output id="fxname">None</output></div>
+      <div class="fxhead"><h3 id="fxh">Look</h3><button type="button" class="fxcur" id="fxname" aria-label="Show the effect in use">None</button></div>
       <div class="seg tabs" role="tablist" aria-label="Look controls"><button type="button" role="tab" data-tab="fx" aria-selected="true">Effects</button><button type="button" role="tab" data-tab="rec" aria-selected="false">Recipes</button><button type="button" role="tab" data-tab="match" aria-selected="false">Match</button></div>
       <div class="fxscope" id="fxscope" hidden><span>Apply to</span>
-        <div class="seg" role="group" aria-label="Apply effect to"><button type="button" data-s="all">All photos</button><button type="button" data-s="one">This photo</button></div></div>
+        <div class="seg" role="group" aria-label="Apply effect to"><button type="button" data-s="all">All photos</button><button type="button" data-s="one">This photo</button></div><small class="fxonly" id="fxonly" hidden>Effects now change only the photo on screen.</small></div>
       <input type="file" id="lutf" multiple class="sr" aria-label="Add LUT files (.cube)">
       <div class="fxgrid" id="fxgrid" role="group" aria-label="Effects"></div>
       <div class="mpane" id="mpane">
@@ -395,9 +417,6 @@ select option{background:var(--panel);color:var(--ink)}
       <div class="fxrow" id="fxrow" hidden><label for="fxamt">Effect strength <output id="fxo">100%</output></label><input type="range" id="fxamt" min="0" max="100" value="100"></div>
     </div>
     </div>
-    <div class="strip" id="strip" aria-label="Selected photos"></div>
-    <p class="reads" id="reads"></p>
-
     <details id="dsave">
       <summary>Download options</summary>
       <div class="row" style="margin-top:0">
@@ -410,9 +429,10 @@ select option{background:var(--panel);color:var(--ink)}
       </div>
       <div class="row">
         <button class="btn" id="saveone" type="button">Save this photo only</button>
+        <button class="btn" id="saveeach" type="button">Download each photo</button>
         <button class="btn" id="savezip" type="button">Download as .zip</button>
       </div>
-      <p class="note">On iPhone and Android, Save to Photos works in two taps: the first prepares the photos, the second opens the share sheet. Choose <b>Save Images</b> to add them to Photos. Download as .zip saves one file to Files instead.</p>
+      <p class="note">On iPhone and Android, Save to Photos works in two taps: the first prepares the photos, the second opens the share sheet. Choose <b>Save Images</b> to add them to Photos. Download as .zip saves one file to Files instead. On a computer, Download all makes one .zip; Download each photo saves them as separate files.</p>
     </details>
 
     <div class="dock" id="dock">
@@ -434,6 +454,7 @@ select option{background:var(--panel);color:var(--ink)}
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="rect">
     <div class="mhead"><h2 id="rect">New recipe</h2><button class="btn ghost close" id="rclose" type="button" aria-label="Close">×</button></div>
     <div class="mbody">
+      <div class="rprev" id="rprev"><canvas id="rprevc"></canvas><span class="lab">Preview</span></div>
       <div class="fromph"><label class="btn" for="rimg" id="rimgb">Fill from photo</label><input type="file" id="rimg" accept="image/*" class="sr">
         <p id="rstat">Upload a screenshot of a recipe card and any settings it lists are filled in for you.</p></div>
       <label class="nm"><span>Recipe name</span><input type="text" id="rname" maxlength="40" autocomplete="off"></label>
@@ -504,10 +525,10 @@ function meters(before,after){if(!master){$('meters').innerHTML='';return}$('met
 
 let master=null,targets=[],exported=false,cur=-1,pv=null,dl=null,raf=0,busy=false,ready=null;
 const PRE={subtle:{tone:50,col:60,pull:0,mix:100},match:{tone:85,col:100,pull:20,mix:100},strong:{tone:100,col:100,pull:55,mix:100}};
-const CT=[['tone','Tone match','Lightness and contrast'],['col','Colour match','White balance and saturation'],['pull','Palette pull','Snap colours toward the master palette'],['mix','Overall mix','Blend with the original']];
+const CT=[['tone','Tone match','Lightness and contrast'],['col','Colour match','White balance and saturation'],['pull','Palette snap','Nudge colours toward the master’s key colours'],['mix','Overall strength','How much of the match to apply']];
 let prm={...PRE.match};
 try{const s=JSON.parse(localStorage.getItem('mtl.prm'));if(s&&CT.every(([k])=>typeof s[k]==='number'))prm=s}catch(e){}
-$('ctrls').innerHTML=CT.map(([k,n,h])=>`<div class="ctl"><label for="r-${k}">${n}<output id="o-${k}"></output></label><input type="range" id="r-${k}" min="0" max="100"><small>${h}</small></div>`).join('');
+$('ctrls').innerHTML=CT.map(([k,n,h])=>`<div class="ctl"><label for="r-${k}">${n}<output id="o-${k}"></output></label><small>${h}</small><input type="range" id="r-${k}" min="0" max="100"></div>`).join('');
 function syncCtl(){CT.forEach(([k])=>{$('r-'+k).value=prm[k];$('o-'+k).textContent=prm[k]+'%'});
   document.querySelectorAll('[data-p]').forEach(b=>{const p=PRE[b.dataset.p];b.classList.toggle('on',CT.every(([k])=>p[k]===prm[k]))})}
 CT.forEach(([k])=>$('r-'+k).addEventListener('input',e=>{prm[k]=+e.target.value;syncCtl();keep();unready();sched()}));
@@ -539,7 +560,7 @@ const FXL=[
  ['sepia','Cairo',{mono:1,con:.06,ch:[[12,250,1],[10,244,1],[8,226,1]],sh:[22,6,-14],hi:[24,12,-14]}]];
 const FX=Object.fromEntries(FXL.map(f=>[f[0],{name:f[1],...f[2]}]));
 let applyAll=true,defFx={id:'none',amt:100};
-try{const f=JSON.parse(localStorage.getItem('mtl.fx'));if(f&&(FX[f.id]||String(f.id).startsWith('lut:'))&&f.amt>=0&&f.amt<=100)defFx=f;applyAll=localStorage.getItem('mtl.fxone')!=='1'}catch(e){}
+try{const f=JSON.parse(localStorage.getItem('mtl.fx'));if(f&&(FX[f.id]||String(f.id).startsWith('lut:'))&&f.amt>=0&&f.amt<=100)defFx=f}catch(e){}
 function fxer(fx){const F=fx&&(fx.spec||FX[fx.id]);if(!F||fx.id==='none'||!(fx.amt>0))return null;if(F.lut)return lutFn(F.lut,fx.amt/100);if(F.rec)return recFn(F.rec,fx.amt/100);const k=Math.min(1,Math.max(-.9,F.con||0));
   const LUT=[0,1,2].map(c=>{const[lo,hi,gm]=F.ch?F.ch[c]:[0,255,1],u=new Float32Array(256);
     for(let v=0;v<256;v++){let x=(v/255)**gm;if(k>0){const s=x*x*(3-2*x);x+=(s-x)*Math.min(1,k*1.6);if(k>.6){const s2=x*x*(3-2*x);x+=(s2-x)*(k-.6)*2}}else if(k<0)x=.5+(x-.5)*(1+k);u[v]=lo+(hi-lo)*Math.min(1,Math.max(0,x))}return u});
@@ -579,12 +600,12 @@ const BASES={std:null,vivid:{sat:1.3,con:.15},pos:{sat:1.15,con:.22,ch:[[0,255,1
   retro:{sat:.7,con:-.05,ch:[[22,245,.95],[16,236,1],[24,206,1.08]],hi:[14,8,-14]},cross:{sat:1.2,con:.25,ch:[[0,255,.9],[0,250,1.05],[30,220,1.1]],sh:[-6,8,20],hi:[10,14,-20]},
   mono:{mono:1,con:.1},hardmono:{mono:1,con:.55}};
 const RC=[['base','Base look','sel',[['std','Standard'],['vivid','Vivid'],['pos','Positive film'],['neg','Negative film'],['bleach','Bleach bypass'],['retro','Retro'],['cross','Cross process'],['mono','Monotone'],['hardmono','Hard monotone']]],
-  ['sat','Saturation'],['hue','Hue'],['key','High/low key'],['con','Contrast'],['hcon','Contrast (highlight)'],['scon','Contrast (shadow)'],['sharp','Sharpness'],['shade','Shading'],['clar','Clarity'],
+  ['sat','Saturation'],['hue','Hue'],['key','Brightness (key)'],['con','Contrast'],['hcon','Highlight contrast'],['scon','Shadow contrast'],['sharp','Sharpness'],['shade','Vignette'],['clar','Clarity'],
   ['hl','Highlight correction','sel',[['off','Off'],['auto','Auto'],['weak','Weak'],['medium','Medium'],['strong','Strong']]],
   ['sh','Shadow correction','sel',[['off','Off'],['low','Low'],['medium','Medium'],['high','High']]],
-  ['pic','Peripheral illum. corr.','sel',[['0','Off'],['1','On']]],
+  ['pic','Lens vignette correction','sel',[['0','Off'],['1','On']]],
   ['wb','White balance','sel',[['auto','Auto'],['daylight','Daylight'],['shade','Shade'],['cloudy','Cloudy'],['tungsten','Tungsten'],['fluor','Fluorescent']]],
-  ['ab','WB compensation A/B','rng',-14,14,v=>v>0?'A'+v:v<0?'B'+(-v):'0'],['gm','WB compensation G/M','rng',-14,14,v=>v>0?'G'+v:v<0?'M'+(-v):'0'],
+  ['ab','Warmth shift (amber/blue)','rng',-14,14,v=>v>0?'A'+v:v<0?'B'+(-v):'0'],['gm','Tint shift (green/magenta)','rng',-14,14,v=>v>0?'G'+v:v<0?'M'+(-v):'0'],
   ['ev','Exposure compensation','rng',-6,6,v=>{if(!v)return '0';const a=Math.abs(v),w=a/3|0,f=a%3;return (v<0?'−':'+')+(w?w:'')+(w&&f?' ':'')+(f?f+'/3':'')}],
   ['grain','Grain','sel',[['0','Off'],['1','Low'],['2','Medium'],['3','High']]]];
 const RDEF={base:'std',sat:0,hue:0,key:0,con:0,hcon:0,scon:0,sharp:0,shade:0,clar:0,hl:'off',sh:'off',pic:'0',wb:'auto',ab:0,gm:0,ev:0,grain:'0'};
@@ -634,7 +655,7 @@ let editing=null,draft=null;
 $('rctl').innerHTML=RC.map(([k,n,t,a,b])=>t==='sel'?`<div class="rc sel"><label for="rc-${k}">${esc(n)}</label><output></output><select id="rc-${k}">${a.map(([v,l])=>`<option value="${v}">${esc(l)}</option>`).join('')}</select></div>`
   :`<div class="rc"><label for="rc-${k}">${esc(n)}</label><output id="ro-${k}"></output><input type="range" id="rc-${k}" min="${t?a:-4}" max="${t?b:4}" step="1"></div>`).join('');
 const rfmt=(k,v)=>{const d=RC.find(c=>c[0]===k);return d[2]==='rng'?d[5](v):(v>0?'+':v<0?'−':'')+Math.abs(v)};
-function rsync(){for(const[k,,t]of RC){const el=$('rc-'+k);el.value=draft[k];if(t!=='sel')$('ro-'+k).textContent=rfmt(k,draft[k])}$('rname').value=draft.name}
+function rsync(){for(const[k,,t]of RC){const el=$('rc-'+k);el.value=draft[k];if(t!=='sel')$('ro-'+k).textContent=rfmt(k,draft[k])}$('rname').value=draft.name;rprev()}
 function parseRecipe(text){
   const out={},cl=(v,a,b)=>Math.max(a,Math.min(b,v));
   const raw=text.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
@@ -696,12 +717,17 @@ $('rimg').addEventListener('change',async e=>{const f=e.target.files[0];e.target
     $('rstat').innerHTML=`<b>Filled ${ks.length} setting${ks.length===1?'':'s'}</b> (marked ✓). Check them, as the photo text can be misread, then save.`+(miss.length?` Not in the photo, left as they were: ${miss.map(esc).join(', ')}.`:'')}
   catch(x){$('rstat').textContent=x&&x.message==='load'?'The text reader could not load. Check your connection and try again.':'Could not read that photo. Try a clearer screenshot.'}
   finally{rbusy=false;$('rimgb').classList.remove('busy')}});
+let rpv=null,rraf=0;
+function rprevInit(){const t=targets[cur];$('rprev').hidden=!t;rpv=null;if(!t)return;const P=px(t.src,coarse?560:720),g=grader(t.st),d=P.d.data;
+  for(let i=0;i<d.length;i+=4){lab(d[i],d[i+1],d[i+2]);g(T[0],T[1],T[2]);rgb(T[0],T[1],T[2],d,i)}const c=$('rprevc');c.width=P.w;c.height=P.h;rpv={base:new Uint8ClampedArray(d),w:P.w,h:P.h};rprev()}
+function rprev(){if(!rpv||!draft||rraf)return;rraf=requestAnimationFrame(()=>{rraf=0;if(!rpv||!draft)return;const im=new ImageData(new Uint8ClampedArray(rpv.base),rpv.w,rpv.h);
+  applyEffect({id:'draft',spec:{rec:draft},amt:100},im.data,rpv.w,rpv.h);$('rprevc').getContext('2d').putImageData(im,0,0)})}
 function openRec(id){const r=id&&recipes.find(x=>x.id===id);editing=id||'new';draft=r?{...r}:{...RDEF,name:'My recipe '+(recipes.length+1)};
   rsync();document.querySelectorAll('.rc.got,.nm.got').forEach(el=>el.classList.remove('got'));$('rstat').textContent='Upload a screenshot of a recipe card and any settings it lists are filled in for you.';$('rect').textContent=r?'Edit recipe':'New recipe';$('rdel').hidden=!r;$('recm').hidden=false;document.body.style.overflow='hidden';
-  $('recm').querySelector('.mbody').scrollTop=0;if(!coarse)setTimeout(()=>$('rname').focus(),30)}
+  $('recm').querySelector('.mbody').scrollTop=0;rprevInit();if(!coarse)setTimeout(()=>$('rname').focus(),30)}
 function closeRec(){editing=null;draft=null;$('recm').hidden=true;document.body.style.overflow=''}
 $('rctl').addEventListener('input',e=>{const k=e.target.id.slice(3),d=RC.find(c=>c[0]===k);if(!d||!draft)return;draft[k]=d[2]==='sel'?e.target.value:+e.target.value;
-  if(d[2]!=='sel')$('ro-'+k).textContent=rfmt(k,draft[k])});
+  if(d[2]!=='sel')$('ro-'+k).textContent=rfmt(k,draft[k]);rprev()});
 $('rname').addEventListener('input',e=>{if(draft)draft.name=e.target.value});
 $('rreset').addEventListener('click',()=>{if(!draft)return;const nm=draft.name;draft={...RDEF,name:nm};rsync()});
 $('rcancel').addEventListener('click',closeRec);$('rclose').addEventListener('click',closeRec);
@@ -713,14 +739,15 @@ $('rdel').addEventListener('click',()=>{const id=editing;if(!id||id==='new')retu
 $('rsave').addEventListener('click',()=>{if(!draft)return;const name=(draft.name||'').trim().slice(0,40)||'My recipe';let id=editing;
   if(id==='new'){id='rec:'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);recipes.push({...draft,name,id})}else recipes=recipes.map(r=>r.id===id?{...draft,name,id}:r);
   const wasNew=editing==='new';recSave();closeRec();tiles();unready();strip();sched();
-  tab('rec');const w=document.querySelector(`.fxt[data-fx="${id}"]`);if(w){const p=w.parentNode;p.classList.add('flash');p.scrollIntoView({block:'nearest',inline:'nearest'});setTimeout(()=>p.classList.remove('flash'),2600)}
-  prog(wasNew?`Recipe “${name}” saved. Tap its tile to apply it.`:`Recipe “${name}” updated`)});
+  tab('rec');const ap=!!targets[cur];if(ap)setFx(id,curFx().id===id?curFx().amt:100);
+  const w=document.querySelector(`.fxt[data-fx="${id}"]`);if(w){const p=w.parentNode;p.classList.add('flash');p.scrollIntoView({block:'nearest',inline:'nearest'});setTimeout(()=>p.classList.remove('flash'),2600)}
+  prog(`Recipe “${name}” ${wasNew?'saved':'updated'}`+(ap?' and applied.':'.'))});
 $('fxgrid').addEventListener('click',e=>{const ed=e.target.closest('[data-ed]');if(ed){e.stopPropagation();openRec(ed.dataset.ed);return}
   if(e.target.closest('#newrec')){e.stopPropagation();openRec(null)}},true);
 function curFx(){const t=targets[cur];return t?t.fx:defFx}
 function syncFx(){const f=curFx(),many=targets.length>1;$('fxp').hidden=!targets.length;document.querySelector('.stagegrid').classList.toggle('solo',!targets.length);
   document.querySelectorAll('.fxt').forEach(b=>b.setAttribute('aria-pressed',b.dataset.fx===f.id?'true':'false'));
-  $('fxname').textContent=FX[f.id].name+(f.id!=='none'&&f.amt<100?' · '+f.amt+'%':'');$('fxrow').hidden=f.id==='none';$('fxamt').value=f.amt;$('fxo').textContent=f.amt+'%';
+  $('fxname').textContent=f.id==='none'?'No effect':FX[f.id].name+(f.amt<100?' · '+f.amt+'%':'');$('fxname').disabled=f.id==='none';$('fxonly').hidden=applyAll||!many;$('fxrow').hidden=f.id==='none';$('fxamt').value=f.amt;$('fxo').textContent=f.amt+'%';
   $('fxscope').hidden=!many;document.querySelectorAll('[data-s]').forEach(b=>b.classList.toggle('on',(b.dataset.s==='all')===applyAll));steps()}
 function tab(k){$('fxp').dataset.tab=k;document.querySelectorAll('[role=tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===k?'true':'false'))}
 document.querySelectorAll('[role=tab]').forEach(b=>b.addEventListener('click',()=>tab(b.dataset.tab)));
@@ -743,14 +770,14 @@ function loadSample(){return new Promise(res=>{const im=new Image();let fin=fals
   if(ok){try{const c=document.createElement('canvas');c.width=c.height=1;const x=c.getContext('2d');x.drawImage(im,0,0,1,1);x.getImageData(0,0,1,1);sampleSrc=im}catch(e){}}res()};
   im.onload=()=>done(1);im.onerror=()=>done(0);setTimeout(()=>done(0),6000);im.src='sample.jpg'})}
 function addSample(){addTarget(sampleSrc||sampleImg(),'Sample photo',true)}
-function keepFx(){try{localStorage.setItem('mtl.fx',JSON.stringify(defFx));localStorage.setItem('mtl.fxone',applyAll?'0':'1')}catch(e){}}
+$('fxname').addEventListener('click',()=>{const f=curFx();if(f.id!=='none')tab(f.id.startsWith('rec:')?'rec':'fx')});
+function keepFx(){try{localStorage.setItem('mtl.fx',JSON.stringify(defFx));localStorage.removeItem('mtl.fxone')}catch(e){}}
 function setFx(id,amt){const t=targets[cur];if(!t)return;const fx={id,amt};
   if(applyAll){targets.forEach(x=>x.fx={...fx});defFx={...fx}}else t.fx=fx;keepFx();unready();syncFx();strip();sched()}
 $('fxgrid').addEventListener('click',e=>{const b=e.target.closest('.fxt');if(!b)return;const f=curFx();setFx(b.dataset.fx,f.id==='none'?100:f.amt)});
 $('fxamt').addEventListener('input',e=>{const f=curFx();setFx(f.id,+e.target.value)});
 document.querySelectorAll('[data-s]').forEach(b=>b.addEventListener('click',()=>{applyAll=b.dataset.s==='all';
   if(applyAll&&targets[cur])setFx(targets[cur].fx.id,targets[cur].fx.amt);else{keepFx();syncFx()}}));
-const fro=new ResizeObserver(()=>{const h=document.querySelector('.viewwrap').offsetHeight;$('fxp').style.height=Math.max(h,440)+'px'});fro.observe(document.querySelector('.viewwrap'));
 function thumbs(){if(!pv)return;if(!pv.sq){const s=pv.t.src,w=s.naturalWidth||s.width,h=s.naturalHeight||s.height,m=Math.min(w,h),c=document.createElement('canvas');c.width=c.height=96;
     const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(s,(w-m)/2,(h-m)/2,m,m,0,0,96,96);pv.sq=toLab(x.getImageData(0,0,96,96))}
   const{n,L,A,B}=pv.sq,g=grader(pv.t.st),base=new Uint8ClampedArray(n*4);
@@ -762,11 +789,11 @@ function render(){if(!pv){meters(null,null);$('reads').textContent='';return}
   for(let i=0;i<n;i++){g(L[i],A[i],B[i]);rgb(T[0],T[1],T[2],o,4*i);o[4*i+3]=255;if(i%7===0){aL.push(T[0]);aA.push(T[1]);aB.push(T[2])}}
   applyEffect(t.fx,o,pv.out.width,pv.out.height);$('cA').getContext('2d').putImageData(pv.out,0,0);clearTimeout(thT);thT=setTimeout(thumbs,140);
   meters(t.st,stats(aL,aA,aB,aL.length));
-  $('reads').innerHTML=t.sample?`This is a <b>sample photo</b>${sampleSrc&&t.src===sampleSrc?' by Lorena Pop on Unsplash':''}, so you can try looks straight away. Select your own photos to replace it.`:master?`<b>${esc(t.name)}</b> read as ${esc(vibe(t.st,t.pal).name)}; now matched to ${esc(master.name)}.`:`<b>${esc(t.name)}</b> reads as ${esc(vibe(t.st,t.pal).name)}. Pick an effect or recipe, or add a master photo to match its colours.`}
+  $('reads').innerHTML=t.sample?`This is a <b>sample photo</b>${sampleSrc&&t.src===sampleSrc?' by Lorena Pop on Unsplash':''}, so you can try looks straight away. Add your own photos to replace it.`:master?`<b>${esc(t.name)}</b> started with a ${esc(vibe(t.st,t.pal).name)} look; now matched to ${esc(master.name)}.`:`<b>${esc(t.name)}</b> has a ${esc(vibe(t.st,t.pal).name)} look. Pick an effect or recipe, or add a master photo to match its colours.`}
 
 function tint(){const r=document.documentElement.style;if(!master||!master.pal||!master.pal.length){['--o1','--o2','--o3'].forEach(k=>r.removeProperty(k));return}
   const p=[...master.pal].sort((x,y)=>y.C-x.C);[0,1,2].forEach(k=>r.setProperty('--o'+(k+1),(p[k]||p[0]).hex))}
-function renderMaster(){tint();$('mcard').classList.toggle('none',!master);$('mrep').textContent=master?'Replace':'Choose';$('mclear').hidden=!master;$('fxp').classList.toggle('nomaster',!master);steps();if(!master){$('msrc').textContent='';upd();render();return}const v=vibe(master.st,master.pal);master.name=v.name;$('mthumb').src=master.thumb||'';
+function renderMaster(){tint();$('mcard').classList.toggle('none',!master);$('mrep').textContent=master?'Replace':'Add';$('mclear').hidden=!master;$('fxp').classList.toggle('nomaster',!master);steps();if(!master){$('msrc').textContent='';upd();render();return}const v=vibe(master.st,master.pal);master.name=v.name;$('mthumb').src=master.thumb||'';
   $('lname').textContent=v.name;$('tags').innerHTML=v.tags.map(t=>`<li>${esc(t)}</li>`).join('');
   $('pbar').innerHTML=master.pal.map(p=>`<i style="flex:${p.s.toFixed(4)};background:${p.hex}"></i>`).join('');
   $('sw').innerHTML=master.pal.map(p=>`<li><i style="background:${p.hex}"></i>${p.hex}<span class="n">${Math.round(p.s*100)}%</span></li>`).join('');
@@ -780,7 +807,7 @@ function select(i){cur=Math.min(i,targets.length-1);const t=targets[cur],v=$('vi
   if(!t){pv=null;for(const id of['cA','cB'])$(id).width=0;v.style.aspectRatio='3/2';v.style.maxWidth=''}
   else if(!pv||pv.t!==t){const P=px(t.src,coarse?1100:1400),lb=toLab(P.d);pv={t,lb,out:new ImageData(P.w,P.h)};
     for(const id of['cA','cB']){const c=$(id);c.width=P.w;c.height=P.h}$('cB').getContext('2d').putImageData(P.d,0,0);
-    const r=P.w/P.h;v.style.aspectRatio=r;v.style.maxWidth=`calc(68vh * ${r.toFixed(4)})`}
+    const r=P.w/P.h;v.style.aspectRatio=r;v.style.maxWidth=`calc(${narrow?40:68}vh * ${r.toFixed(4)})`}
   strip();render();upd();syncFx()}
 function strip(){const s=$('strip');s.textContent='';
   targets.forEach((t,k)=>{const w=document.createElement('div');w.className='ti'+(t.sample?' smp':'');
@@ -790,16 +817,17 @@ function strip(){const s=$('strip');s.textContent='';
     x.onclick=()=>{if(busy)return;ready=null;targets.splice(k,1);select(k<cur?cur-1:cur)};w.append(b,x);s.append(w)});
   const on=s.querySelector('.th.on');if(on){const w=on.parentNode;if(w.offsetLeft<s.scrollLeft||w.offsetLeft+w.offsetWidth>s.scrollLeft+s.clientWidth)s.scrollLeft=w.offsetLeft-8}
   const n=targets.filter(t=>!t.sample).length;document.body.classList.toggle('has',n>0);steps();$('cnt').textContent=n?`${n} photo${n>1?'s':''}`:'';$('clear').hidden=!n;
-  const b=$('saveall');b.classList.toggle('go',!!ready);b.textContent=ready?`Tap to save ${ready.length} to Photos`:phoneShare()?`Save to Photos (${n})`:n>1?`Download all (${n})`:'Download'}
-function unready(){if(ready){ready=null;strip();prog('Settings changed. Tap Save to Photos again.')}}
+  const b=$('saveall');b.classList.toggle('go',!!ready);b.textContent=!n?'Add your photos':ready?`Tap to save ${ready.length} to Photos`:phoneShare()?`Save to Photos (${n})`:n>1?`Download all (${n})`:'Download'}
+function unready(){if(exported){exported=false;steps()}if(ready){ready=null;strip();prog('Settings changed. Tap Save to Photos again.')}}
 function phoneShare(){try{return dl===local&&coarse&&!!navigator.canShare&&navigator.canShare({files:[new File(['x'],'t.jpg',{type:'image/jpeg'})]})}catch(e){return false}}
 function loadImg(f){return new Promise((res,rej)=>{const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>res(im);im.onerror=rej;im.src=u})}
-async function addFiles(fs){fs=fs.filter(f=>f.type.startsWith('image/'));if(!fs.length||busy)return;
+async function addFiles(fs){if(busy)return;const all=fs.length;fs=fs.filter(f=>f.type.startsWith('image/'));const skip=all-fs.length;
+  if(!fs.length){if(skip)prog(skip>1?'Those files aren’t images, so nothing was added.':'That file isn’t an image, so nothing was added.');return}
   ready=null;exported=false;if(targets.every(t=>t.sample))targets=[];const first=targets.length;let bad=0;busy=true;upd();
   for(let k=0;k<fs.length;k++){prog(`Adding ${k+1} of ${fs.length}…`,k/fs.length);await tick();
     try{addTarget(await loadImg(fs[k]),fs[k].name,false)}catch(e){bad++}}
-  busy=false;pv=null;select(first);prog(bad?`${bad} file${bad>1?'s':''} could not be read`:`${fs.length-bad} added. `+(master?'Ready to download.':'Pick an effect or recipe, or add a master photo.'))}
-async function masterFile(f){if(!f||!f.type.startsWith('image/'))return;try{setMaster(await loadImg(f),'Master: '+f.name);pv&&render();tab('match')}catch(e){prog('Could not read that image')}}
+  busy=false;pv=null;select(first);prog((bad?`${fs.length-bad} added; ${bad} could not be read.`:`${fs.length} added. `+(master?'Ready to download.':'Pick an effect or recipe, or add a master photo.'))+(skip?` ${skip} file${skip>1?'s':''} skipped (not ${skip>1?'images':'an image'}).`:''))}
+async function masterFile(f){if(!f)return;if(!f.type.startsWith('image/')){prog('That file isn’t an image.');return}try{setMaster(await loadImg(f),'Master: '+f.name);pv&&render();tab('match');prog(`Master look set: ${master.name}. `+(targets.some(t=>!t.sample)?'Your photos now match it.':'Add your photos to apply it.'))}catch(e){prog('Could not read that image')}}
 
 $('tf').addEventListener('change',e=>{const fs=[...e.target.files];e.target.value='';addFiles(fs)});
 $('mf').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';masterFile(f)});
@@ -813,7 +841,7 @@ $('cB').style.clipPath='inset(0 50% 0 0)';
 
 function prog(msg,f){const d=$('dstat');d.textContent='';if(!msg)return;const s=document.createElement('span');s.textContent=msg;d.append(s);
   if(f!=null){const p=document.createElement('div');p.className='prog';const i=document.createElement('i');i.style.width=(f*100).toFixed(1)+'%';p.append(i);d.append(p)}}
-function upd(){const ok=!!dl&&targets.some(t=>!t.sample)&&!busy;for(const id of['saveall','saveone','savezip'])$(id).disabled=!ok;$('savelook').disabled=!dl||!master;$('copy').disabled=!master;
+function upd(){const real=targets.some(t=>!t.sample),ok=!!dl&&real&&!busy;for(const id of['saveone','saveeach','savezip']){$(id).disabled=!ok;$(id).title=real?'':'Add your own photos first'}$('saveall').disabled=busy||(real&&!dl);$('savelook').disabled=!dl||!master;$('copy').disabled=!master;
   $('saveall').title=dl?'':'Downloads are not available in this view'}
 
 const CRC=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;CRC[n]=c>>>0}
@@ -843,12 +871,15 @@ function prepare(idx){return run(async()=>{const nm=names(),files=[];
   for(let k=0;k<idx.length;k++){prog(`Processing ${k+1} of ${idx.length}…`,k/idx.length);await tick();files.push(new File([await full(targets[idx[k]])],nm[idx[k]],{type:'image/jpeg'}))}
   if(!navigator.canShare({files})){prog('Too many photos to share at once here; downloading a zip instead');busy=false;return zipAll()}
   ready=files;strip();prog(`Ready. Tap the button again, then choose Save ${files.length>1?files.length+' Images':'Image'}.`,1)})}
-$('saveall').addEventListener('click',()=>{if(busy||!targets.length)return;
+$('saveall').addEventListener('click',()=>{if(busy)return;if(!targets.some(t=>!t.sample)){$('tf').click();return}
   if(ready){const files=ready;navigator.share({files}).then(()=>{ready=null;strip();prog(`Done. Check your Photos app for ${files.length} photo${files.length>1?'s':''}.`);mark3()})
     .catch(e=>{if(e&&e.name==='AbortError')prog('Cancelled. Tap the button again to save.');else{ready=null;strip();prog('Sharing was blocked; downloading a zip instead');zipAll()}});return}
   if(phoneShare())prepare(targets.map((t,k)=>k));else zipAll()});
 $('saveone').addEventListener('click',()=>{if(busy||cur<0)return;ready=null;
   if(phoneShare())prepare([cur]);else run(async()=>{const t=targets[cur];prog('Rendering…',0);await tick();await dl.save({filename:names()[cur],data:await full(t)});prog('Saved '+t.name);mark3()})});
+$('saveeach').addEventListener('click',()=>{if(busy)return;ready=null;strip();run(async()=>{const n=targets.length,nm=names();
+  for(let k=0;k<n;k++){prog(`Saving ${k+1} of ${n}…`,k/n);await tick();await dl.save({filename:nm[k],data:await full(targets[k])});await new Promise(r=>setTimeout(r,250))}
+  prog(`Saved ${n} photo${n>1?'s':''} as separate files`);mark3()})});
 $('savezip').addEventListener('click',()=>{if(busy)return;ready=null;strip();zipAll()});
 $('size').addEventListener('change',()=>unready());
 $('savelook').addEventListener('click',()=>run(async()=>{await dl.save({filename:'master-look.json',data:JSON.stringify({...look(),thumb:master.thumb},null,1)});prog('Look saved')}));
@@ -872,7 +903,7 @@ $('dmood').open=!narrow;
 syncCtl();upd();
 let saved=null;try{saved=JSON.parse(localStorage.getItem('mtl.master2'))}catch(e){}
 if(saved&&saved.st&&Array.isArray(saved.pal)&&saved.pal.length){master=saved;renderMaster();$('msrc').textContent='Master: the look you set last time.'}else renderMaster();
-select(-1);loadSample().then(()=>{if(!targets.length){addSample();pv=null;select(0)}});tab(String(defFx.id).startsWith('rec:')?'rec':master?'match':'fx');prog(master?'Showing a sample photo with your look. Select your own photos to apply it.':'Showing a sample photo. Try a look, then select your own photos.');
+select(-1);loadSample().then(()=>{if(!targets.length){addSample();pv=null;select(0)}});tab(String(defFx.id).startsWith('rec:')?'rec':master?'match':'fx');prog(master?'Using the master look from your last visit. Clear it to start fresh.':'Showing a sample photo. Try a look, then add your own photos.');
 }
 </script>
 </body>
