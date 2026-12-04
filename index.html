@@ -103,12 +103,14 @@ h2{font-size:20px;margin:0;font-weight:700;letter-spacing:-.015em}
 #mcard.none .mimg img,#mcard.none .mimg .rep,#mcard.none .mrest{display:none}
 #mcard.none .mimg{aspect-ratio:auto;min-height:150px;border:1.5px dashed color-mix(in srgb,var(--mute) 45%,transparent);background:var(--chip);box-shadow:none;transition:border-color .2s,background .2s}
 #mcard.none .mimg:hover{border-color:var(--acc);background:var(--chiph)}
+#mcard.none #mrep{display:none}
 #mcard.none .mimg .mempty{display:grid;place-content:center;justify-items:center;gap:4px;position:static;inset:auto;min-height:146px;padding:18px;background:none;color:var(--ink);text-align:center;font-size:17px;font-weight:700;border-radius:0}
 .mempty::before,.empty::before{content:"";width:44px;height:44px;margin-bottom:6px;border-radius:50%;background:var(--acc) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E") center/20px no-repeat;box-shadow:0 8px 20px -6px color-mix(in srgb,var(--acc) 70%,transparent);transition:transform .3s var(--spring)}
 .mimg:hover .mempty::before,.empty:hover::before{transform:scale(1.1) rotate(90deg)}
 .mempty small{font-size:14px;font-weight:400;color:var(--mute);max-width:30ch}
 .mimg .rep,.lab{background:rgb(15 15 18/.45);-webkit-backdrop-filter:blur(12px) saturate(160%);backdrop-filter:blur(12px) saturate(160%);border:1px solid rgb(255 255 255/.18);color:#fff}
 .mimg .rep{position:absolute;inset:auto 8px 8px auto;font-size:13px;padding:3px 10px;border-radius:99px;opacity:.9;transition:opacity .2s}
+.lfile{display:block;margin-top:4px;font-size:13px;font-weight:500;letter-spacing:0;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lookname{font-size:30px;font-weight:800;line-height:1.05;margin:0 0 10px;letter-spacing:-.03em;animation:fade .5s var(--ease)}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
 .tags li{font-size:13px;border:1px solid var(--line);background:var(--chip);border-radius:99px;padding:3px 11px;box-shadow:inset 0 1px 0 var(--ghi);animation:pop .4s var(--ease) both}
@@ -150,12 +152,13 @@ details[open]>:not(summary){animation:rise .4s var(--ease) both}
 .fxt:active{transform:scale(.96)}
 .fxw{position:relative;display:grid;animation:pop .45s var(--ease) both}
 .fxw:nth-child(2){animation-delay:.03s}.fxw:nth-child(3){animation-delay:.06s}.fxw:nth-child(4){animation-delay:.09s}.fxw:nth-child(5){animation-delay:.12s}.fxw:nth-child(6){animation-delay:.15s}.fxw:nth-child(7){animation-delay:.18s}.fxw:nth-child(8){animation-delay:.21s}.fxw:nth-child(9){animation-delay:.24s}.fxw:nth-child(10){animation-delay:.27s}.fxw:nth-child(n+11){animation-delay:.3s}
-.fxw .x{top:2px;right:2px;width:26px;height:26px;font-size:14px;opacity:.85}
+.x::after,.fxw .ed::after{content:"";position:absolute;inset:-9px}
+.fxw .x{top:2px;right:2px;width:28px;height:28px;font-size:14px;opacity:.85}
 .fxadd{display:grid;place-content:center;gap:2px;min-height:92px;border:1.5px dashed color-mix(in srgb,var(--mute) 40%,transparent);border-radius:14px;background:transparent;color:var(--mute);font:500 13px/1.25 var(--f);text-align:center;cursor:pointer;padding:6px;transition:border-color .2s,color .2s,background .2s}
 .fxadd b{font-size:26px;line-height:1;color:var(--ink);font-weight:400;transition:transform .3s var(--spring),color .2s}
 .fxadd:hover{border-color:var(--acc);color:var(--ink);background:var(--chip)}
 .fxadd:hover b{transform:rotate(90deg) scale(1.1);color:var(--acc)}
-.fxw .ed{position:absolute;top:2px;left:2px;width:26px;height:26px;border-radius:50%;padding:0;cursor:pointer;display:grid;place-items:center}
+.fxw .ed{position:absolute;top:2px;left:2px;width:28px;height:28px;border-radius:50%;padding:0;cursor:pointer;display:grid;place-items:center}
 .fxw .ed svg{width:14px;height:14px}
 .x,.fxw .ed{background:rgb(15 15 18/.62);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgb(255 255 255/.22);color:#fff;transition:transform .2s var(--spring),background .2s}
 .x:hover,.fxw .ed:hover{transform:scale(1.12);background:rgb(15 15 18/.85)}
@@ -263,6 +266,7 @@ select option{background:var(--panel);color:var(--ink)}
 .steps{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0 0 0 auto;padding:0}
 .steps li{display:flex;align-items:center;gap:8px;padding:4px 14px 4px 4px;border-radius:99px;background:var(--chip);border:1px solid var(--line);font-size:14px;font-weight:500;color:var(--mute);box-shadow:inset 0 1px 0 var(--ghi);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);transition:color .3s,border-color .3s}
 .steps i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:700 12px var(--f);font-style:normal;background:var(--track);color:var(--ink);transition:background .3s}
+.steps li{padding:0}.steps button{all:unset;display:flex;align-items:center;gap:inherit;cursor:pointer;padding:4px 14px 4px 4px;border-radius:99px}.steps button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}.steps li:has(button:hover){border-color:color-mix(in srgb,var(--acc) 40%,transparent)}
 .steps li.now{color:var(--ink);border-color:color-mix(in srgb,var(--acc) 50%,transparent)}
 .steps li.now i{background:var(--acc);color:#fff;animation:pulse 2.2s ease-in-out infinite}
 .steps li.done{color:var(--ink)}
@@ -270,6 +274,8 @@ select option{background:var(--panel);color:var(--ink)}
 @keyframes pulse{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--acc) 22%,transparent)}}
 /* look panel tabs */
 .tabs{display:flex}.tabs button{flex:1;min-height:36px;padding:0 6px;font-size:14px}
+.tabs button.in::after{content:"";display:inline-block;width:6px;height:6px;margin-left:6px;border-radius:50%;background:var(--acc);vertical-align:middle}
+.fxcur[hidden]{display:none}
 .tabs button[aria-selected=true]{background:var(--segon);color:var(--ink);font-weight:650;box-shadow:inset 0 1px 0 var(--ghi),0 4px 12px -4px rgb(0 0 0/.3)}
 .fxp[data-tab=fx] .fxgrid>[data-k=rec],.fxp[data-tab=rec] .fxgrid>[data-k=fx],.fxp[data-tab=rec] .fxgrid>[data-k=lut]{display:none}
 .fxp[data-tab=match] .fxgrid,.fxp[data-tab=match] .fxrow,.fxp[data-tab=match] .fxscope{display:none}
@@ -291,7 +297,8 @@ select option{background:var(--panel);color:var(--ink)}
 .fxonly[hidden]{display:none}
 .rprev{position:sticky;top:-18px;z-index:3;display:flex;justify-content:center;margin:-18px -24px 16px;padding:12px 24px;background:var(--glass2);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-bottom:1px solid var(--line)}
 .rprev[hidden]{display:none}
-.rprev canvas{display:block;max-width:100%;max-height:min(34vh,300px);border-radius:12px;box-shadow:0 10px 30px -14px rgb(0 0 0/.6)}
+.rprev .hint{position:absolute;right:36px;top:20px;font-size:12px;font-weight:600;color:#fff;background:rgb(15 15 18/.55);padding:2px 8px;border-radius:99px;pointer-events:none}.rprev.peek .hint::after{content:" · before"}
+.rprev canvas{touch-action:none;-webkit-user-select:none;user-select:none;cursor:pointer;display:block;max-width:100%;max-height:min(34vh,300px);border-radius:12px;box-shadow:0 10px 30px -14px rgb(0 0 0/.6)}
 .rprev .lab{left:36px;top:20px}
 .dock{position:sticky;bottom:12px;z-index:6;border:1px solid var(--gline);border-radius:20px;padding:10px 12px 10px 16px;background:linear-gradient(150deg,var(--sheen),transparent 40%),var(--glass2);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);box-shadow:inset 0 1px 0 var(--ghi),0 16px 36px -14px rgb(0 0 0/.45)}
 @media(max-width:700px){
@@ -307,34 +314,34 @@ select option{background:var(--panel);color:var(--ink)}
   .viewwrap{padding:0;background:none;box-shadow:none}
   .stagegrid{grid-template-columns:minmax(0,1fr);gap:12px}
   .fxp{height:auto!important}
-  .fxgrid{display:flex;flex:none;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;padding:3px 3px 8px;mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent)}
-  .fxw{flex:none;width:80px;scroll-snap-align:start}
+  .fxgrid{display:grid;grid-auto-flow:column;grid-template-rows:auto auto;grid-auto-columns:78px;grid-template-columns:none;flex:none;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;padding:3px 3px 8px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent)}
+  .fxgrid.end{-webkit-mask-image:none;mask-image:none}
+  .fxw{flex:none;width:auto;scroll-snap-align:start}
   .fxadd{min-height:0;height:100%}
   .fxscope{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px}
   .desk-only{display:none}
   .stagecol{display:contents}
   .viewwrap{position:sticky;top:0;z-index:4;margin:0 -14px;padding:8px 14px;background:var(--glass2);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-radius:0 0 16px 16px}
-  body:not(.has) .dock .mobile-only{display:none}
-  body:not(.has) .dock{grid-template-columns:minmax(0,1fr)}
-  .rprev{top:-16px;margin:-16px -16px 14px;padding:10px 16px}.rprev .lab{left:26px;top:18px}
+  .rprev{top:-16px;margin:-16px -16px 14px;padding:10px 16px}.rprev canvas{max-height:24vh}.rprev .lab{left:26px;top:18px}.rprev .hint{right:26px;top:18px}
   .fxt span{font-size:13px}
   body.has #pbar,body.has #msrc,body.has #dmood,body.has #mcard .tags,body.has .mimg .rep{display:none}
   body.has #mcard .chead{margin-bottom:10px}
   #scard .chead{flex-wrap:nowrap;gap:6px}#scard .chead h2{min-width:0;white-space:nowrap}#scard .cnt{display:none}#scard .chead .btn{padding:0 14px}.xs-hide{display:none}
   body.has .mtop{grid-template-columns:60px minmax(0,1fr)}
   body.has .lookname{font-size:20px;margin:0}
-  body.has #mcard.none .mtop{grid-template-columns:minmax(0,1fr)}
-  body.has #mcard.none .mimg{min-height:0}
-  body.has #mcard.none .mimg .mempty{min-height:0;grid-template-columns:auto minmax(0,1fr);justify-items:start;align-items:center;text-align:left;gap:12px;padding:10px 12px;font-size:15px}
-  body.has #mcard.none .mempty::before{width:34px;height:34px;margin:0;background-size:16px}
-  body.has #mcard.none .mempty small{display:none}
-  .steps{gap:6px;flex-wrap:nowrap;margin:0;flex-basis:100%}.info{width:32px;height:32px}.info svg{width:18px;height:18px}.steps li{font-size:13px;gap:6px;padding:3px 10px 3px 3px;white-space:nowrap}.steps i{width:22px;height:22px}
+  #mcard.none .mtop{grid-template-columns:minmax(0,1fr)}
+  #mcard.none .mimg{min-height:0}
+  #mcard.none .mimg .mempty{min-height:0;grid-template-columns:auto minmax(0,1fr);justify-items:start;align-items:center;text-align:left;gap:12px;padding:10px 12px;font-size:15px}
+  #mcard.none .mempty::before{width:34px;height:34px;margin:0;background-size:16px}
+  #mcard.none .mempty small{grid-column:2;font-size:13px;max-width:none}body.has #mcard.none .mempty small{display:none}
+  #mcard.none .chead{margin-bottom:10px}
+  .steps{gap:6px;flex-wrap:nowrap;margin:0;flex-basis:100%}.info{width:32px;height:32px}.info svg{width:18px;height:18px}.steps li{font-size:13px;gap:6px;padding:0;white-space:nowrap}.steps button{padding:3px 10px 3px 3px}.steps i{width:22px;height:22px}
   .mpane{overflow:visible}
   #scard{-webkit-backdrop-filter:none;backdrop-filter:none;animation:none;background:linear-gradient(140deg,var(--sheen),transparent 38%),var(--glass2)}
   .mobile-only{display:inline-flex}
   body{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
-  .dock{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:5;margin:0;border:1px solid var(--gline);border-radius:24px;background:linear-gradient(150deg,var(--sheen),transparent 40%),var(--glass2);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);padding:10px 12px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);box-shadow:inset 0 1px 0 var(--ghi),0 18px 40px -12px rgb(0 0 0/.45);animation:rise .6s .3s var(--ease) both}
-  .dstat{grid-column:1/-1;flex:none;padding:0 4px}
+  .dock{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:5;margin:0;border:1px solid var(--gline);border-radius:24px;background:linear-gradient(150deg,var(--sheen),transparent 40%),var(--glass2);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);padding:10px 12px;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;box-shadow:inset 0 1px 0 var(--ghi),0 18px 40px -12px rgb(0 0 0/.45);animation:rise .6s .3s var(--ease) both}
+  .dstat{grid-column:1/-1;flex:none;padding:0 4px;font-size:13px;line-height:1.35}.dstat span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .dock .btn{width:100%;min-height:48px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -344,7 +351,7 @@ select option{background:var(--panel);color:var(--ink)}
 <div class="amb" aria-hidden="true"><i></i><i></i><i></i></div>
 <header class="band top">
   <h1><svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="mk-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--o1)"/><stop offset=".5" style="stop-color:var(--o3)"/><stop offset="1" style="stop-color:var(--o2)"/></linearGradient><radialGradient id="mk-h" cx="38%" cy="25%" r="48%"><stop offset="0" stop-color="#fff" stop-opacity=".8"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><g class="mk-rot"><circle cx="50" cy="50" r="46" fill="url(#mk-g)"/><g class="mk-bl" fill="none" stroke-width="2.6" stroke-linecap="round"><path d="M50 4 63 44"/><path d="M89.8 27 56 50"/><path d="M89.8 73 50 63"/><path d="M50 96 37 56"/><path d="M10.2 73 44 50"/><path d="M10.2 27 50 37"/></g></g><circle class="mk-iris" cx="50" cy="50" r="17"/><circle cx="50" cy="50" r="46" fill="url(#mk-h)"/><circle cx="50" cy="50" r="45.5" fill="none" stroke="#fff" stroke-opacity=".35"/></svg>Match the vibes<button class="info" type="button" popovertarget="about" aria-label="About Match the vibes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M12 11v5.5"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg></button></h1>
-  <ol class="steps" id="steps" aria-label="Progress"><li><i></i>Choose a look</li><li><i></i>Add photos</li><li><i></i>Export</li></ol>
+  <ol class="steps" id="steps" aria-label="Progress"><li><button type="button" data-go="look"><i></i>Choose a look</button></li><li><button type="button" data-go="add"><i></i>Add photos</button></li><li><button type="button" data-go="export"><i></i>Export</button></li></ol>
 </header>
 
 <main class="band grid">
@@ -356,7 +363,7 @@ select option{background:var(--panel);color:var(--ink)}
       <input type="file" id="mf" accept="image/*" class="sr">
     </div>
     <div class="mtop">
-      <label class="mimg" for="mf"><img id="mthumb" alt="Master photo"><span class="rep">Tap to replace</span><span class="mempty">Add a master photo (optional)<small>Copy its colours and mood onto your photos, or skip this and just use effects and recipes</small></span></label>
+      <label class="mimg" for="mf"><img id="mthumb" alt="Master photo"><span class="rep">Tap to replace</span><span class="mempty">Add a master photo (optional)<small>Copy its colours and mood onto your photos. Or skip it and just pick a look.</small></span></label>
       <div class="mrest">
         <p class="lookname" id="lname">Reading…</p>
         <ul class="tags" id="tags"></ul>
@@ -410,12 +417,12 @@ select option{background:var(--panel);color:var(--ink)}
       <div class="mpane" id="mpane">
         <div class="mnone"><p>Add a master photo to copy its colours and mood onto your photos.</p><label class="btn" for="mf">Choose master photo</label></div>
         <div class="mon">
-          <div class="seg" role="group" aria-label="Presets"><button type="button" data-p="subtle">Subtle</button><button type="button" data-p="match">Match</button><button type="button" data-p="strong">Strong</button></div>
+          <div class="seg" role="group" aria-label="Presets"><button type="button" data-p="subtle">Light</button><button type="button" data-p="match">Medium</button><button type="button" data-p="strong">Strong</button></div>
           <div class="ctrls" id="ctrls"></div>
           <p class="note">Applies to every photo in the batch.</p>
         </div>
       </div>
-      <div class="fxrow" id="fxrow" hidden><label for="fxamt">Effect strength <output id="fxo">100%</output></label><input type="range" id="fxamt" min="0" max="100" value="100"></div>
+      <div class="fxrow" id="fxrow" hidden><label for="fxamt"><span id="fxlab">Effect strength</span> <output id="fxo">100%</output></label><input type="range" id="fxamt" min="0" max="100" value="100"></div>
     </div>
     </div>
     <details id="dsave">
@@ -433,12 +440,11 @@ select option{background:var(--panel);color:var(--ink)}
         <button class="btn" id="saveeach" type="button">Download each photo</button>
         <button class="btn" id="savezip" type="button">Download as .zip</button>
       </div>
-      <p class="note">On iPhone and Android, Save to Photos works in two taps: the first prepares the photos, the second opens the share sheet. Choose <b>Save Images</b> to add them to Photos. Download as .zip saves one file to Files instead. On a computer, Download all makes one .zip; Download each photo saves them as separate files.</p>
+      <p class="note">On iPhone and Android, Save to Photos opens the share sheet. Choose <b>Save Images</b> to add them to Photos. Download as .zip saves one file to Files instead. On a computer, Download all makes one .zip; Download each photo saves them as separate files.</p>
     </details>
 
     <div class="dock" id="dock">
       <div class="dstat" id="dstat" aria-live="polite"></div>
-      <label class="btn mobile-only" for="tf">Add photos</label>
       <button class="btn pri" id="saveall" type="button">Download all</button>
     </div>
   </section>
@@ -455,7 +461,7 @@ select option{background:var(--panel);color:var(--ink)}
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="rect">
     <div class="mhead"><h2 id="rect">New recipe</h2><button class="btn ghost close" id="rclose" type="button" aria-label="Close">×</button></div>
     <div class="mbody">
-      <div class="rprev" id="rprev"><canvas id="rprevc"></canvas><span class="lab">Preview</span></div>
+      <div class="rprev" id="rprev"><canvas id="rprevc"></canvas><span class="lab">Preview</span><span class="hint">Hold to compare</span></div>
       <div class="fromph"><label class="btn" for="rimg" id="rimgb">Fill from photo</label><input type="file" id="rimg" accept="image/*" class="sr">
         <p id="rstat">Upload a screenshot of a recipe card and any settings it lists are filled in for you.</p></div>
       <label class="nm"><span>Recipe name</span><input type="text" id="rname" maxlength="40" autocomplete="off"></label>
@@ -641,9 +647,10 @@ recipes=recipes.filter(r=>r&&typeof r.id==='string'&&r.id.startsWith('rec:')).ma
 function recSave(){try{localStorage.setItem('mtl.recipes',JSON.stringify(recipes))}catch(e){}}
 function regLuts(){for(const k of Object.keys(FX))if(k.startsWith('lut:')||k.startsWith('rec:'))delete FX[k];luts.forEach(l=>FX[l.id]={name:l.name,lut:l});recipes.forEach(r=>FX[r.id]={name:r.name,rec:r})}
 function tiles(){regLuts();if(!FX[defFx.id])defFx={id:"none",amt:100};const all=[...FXL.map(f=>[f[0],f[1],0]),...recipes.map(r=>[r.id,r.name,2]),...luts.map(l=>[l.id,l.name,1])];
-  $('fxgrid').innerHTML=all.map(([id,nm,u])=>`<div class="fxw" data-k="${id==='none'?'any':u===2?'rec':u===1?'lut':'fx'}"><button class="fxt" type="button" data-fx="${esc(id)}" aria-pressed="false"><canvas width="96" height="96"></canvas><span>${esc(nm)}</span></button>${u?`<button class="x" type="button" data-rm="${esc(id)}" aria-label="Remove ${esc(nm)}">×</button>`:''}${u===2?`<button class="ed" type="button" data-ed="${esc(id)}" aria-label="Edit ${esc(nm)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button>`:''}</div>`).join('')
+  $('fxgrid').innerHTML=all.map(([id,nm,u])=>`<div class="fxw" data-k="${u===2?'rec':u===1?'lut':'fx'}"><button class="fxt" type="button" data-fx="${esc(id)}" aria-pressed="false"><canvas width="96" height="96"></canvas><span>${esc(nm)}</span></button>${u?`<button class="x" type="button" data-rm="${esc(id)}" aria-label="Remove ${esc(nm)}">×</button>`:''}${u===2?`<button class="ed" type="button" data-ed="${esc(id)}" aria-label="Edit ${esc(nm)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button>`:''}</div>`).join('')
     +`<button class="fxadd fxw" type="button" id="newrec" data-k="rec"><b>+</b>New recipe</button><label class="fxadd fxw" for="lutf" data-k="lut"><b>+</b>Add LUT<br>(.cube)</label>`;if(typeof syncFx==='function'&&targets)syncFx();clearTimeout(thT);thT=setTimeout(thumbs,60)}
 let thT=0;tiles();
+$('fxgrid').addEventListener('scroll',e=>{const g=e.target;g.classList.toggle('end',g.scrollLeft+g.clientWidth>=g.scrollWidth-4)},{passive:true});
 $('lutf').addEventListener('change',async e=>{const fs=[...e.target.files];e.target.value='';let ok=0,last=null,err='';
   for(const f of fs){try{if(f.size>40e6)throw 'file is too large';const l=parseCube(await f.text(),f.name);l.id='lut:'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);luts.push(l);ok++;last=l.id}catch(x){err=f.name+': '+(typeof x==='string'?x:'not a .cube LUT')}}
   if(!ok){prog(err||'No LUT added');return}
@@ -721,6 +728,8 @@ $('rimg').addEventListener('change',async e=>{const f=e.target.files[0];e.target
 let rpv=null,rraf=0;
 function rprevInit(){const t=targets[cur];$('rprev').hidden=!t;rpv=null;if(!t)return;const P=px(t.src,coarse?560:720),g=grader(t.st),d=P.d.data;
   for(let i=0;i<d.length;i+=4){lab(d[i],d[i+1],d[i+2]);g(T[0],T[1],T[2]);rgb(T[0],T[1],T[2],d,i)}const c=$('rprevc');c.width=P.w;c.height=P.h;rpv={base:new Uint8ClampedArray(d),w:P.w,h:P.h};rprev()}
+function rpeek(on){if(!rpv)return;if(on)$('rprevc').getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(rpv.base),rpv.w,rpv.h),0,0);else rprev();$('rprev').classList.toggle('peek',on)}
+['pointerdown','pointerup','pointerleave','pointercancel'].forEach(ev=>$('rprevc').addEventListener(ev,()=>rpeek(ev==='pointerdown')));$('rprevc').addEventListener('contextmenu',e=>e.preventDefault());
 function rprev(){if(!rpv||!draft||rraf)return;rraf=requestAnimationFrame(()=>{rraf=0;if(!rpv||!draft)return;const im=new ImageData(new Uint8ClampedArray(rpv.base),rpv.w,rpv.h);
   applyEffect({id:'draft',spec:{rec:draft},amt:100},im.data,rpv.w,rpv.h);$('rprevc').getContext('2d').putImageData(im,0,0)})}
 function openRec(id){const r=id&&recipes.find(x=>x.id===id);editing=id||'new';draft=r?{...r}:{...RDEF,name:'My recipe '+(recipes.length+1)};
@@ -748,13 +757,19 @@ $('fxgrid').addEventListener('click',e=>{const ed=e.target.closest('[data-ed]');
 function curFx(){const t=targets[cur];return t?t.fx:defFx}
 function syncFx(){const f=curFx(),many=targets.length>1;$('fxp').hidden=!targets.length;document.querySelector('.stagegrid').classList.toggle('solo',!targets.length);
   document.querySelectorAll('.fxt').forEach(b=>b.setAttribute('aria-pressed',b.dataset.fx===f.id?'true':'false'));
-  $('fxname').textContent=f.id==='none'?'No effect':FX[f.id].name+(f.amt<100?' · '+f.amt+'%':'');$('fxname').disabled=f.id==='none';$('fxonly').hidden=applyAll||!many;$('fxrow').hidden=f.id==='none';$('fxamt').value=f.amt;$('fxo').textContent=f.amt+'%';
+  $('fxname').textContent=f.id==='none'?'No effect':FX[f.id].name+(f.amt<100?' · '+f.amt+'%':'');$('fxname').disabled=f.id==='none';const fk=f.id==='none'?'':f.id.startsWith('rec:')?'rec':'fx';$('fxname').hidden=!fk||fk===$('fxp').dataset.tab;
+  document.querySelectorAll('[role=tab]').forEach(b=>b.classList.toggle('in',b.dataset.tab===fk||(b.dataset.tab==='match'&&!!master)));$('fxlab').textContent=fk==='rec'?'Recipe strength':f.id.startsWith('lut:')?'LUT strength':'Effect strength';$('fxonly').hidden=applyAll||!many;$('fxrow').hidden=f.id==='none';$('fxamt').value=f.amt;$('fxo').textContent=f.amt+'%';
   $('fxscope').hidden=!many;document.querySelectorAll('[data-s]').forEach(b=>b.classList.toggle('on',(b.dataset.s==='all')===applyAll));steps()}
-function tab(k){$('fxp').dataset.tab=k;document.querySelectorAll('[role=tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===k?'true':'false'))}
+function tab(k){$('fxp').dataset.tab=k;document.querySelectorAll('[role=tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===k?'true':'false'));if(typeof syncFx==='function'&&targets)syncFx()}
 document.querySelectorAll('[role=tab]').forEach(b=>b.addEventListener('click',()=>tab(b.dataset.tab)));
 function steps(){const real=targets.some(t=>!t.sample),d=[!!master||defFx.id!=='none'||targets.some(t=>t.fx.id!=='none'),real,exported&&real],now=d.indexOf(false);
   document.querySelectorAll('#steps li').forEach((li,k)=>{li.classList.toggle('done',d[k]);li.classList.toggle('now',k===now);if(k===now)li.setAttribute('aria-current','step');else li.removeAttribute('aria-current');li.querySelector('i').textContent=d[k]?'':k+1})}
 function mark3(){exported=true;steps()}
+function goTo(el){const vw=document.querySelector('.viewwrap'),off=narrow&&el.closest('#scard')&&el!==$('scard')?vw.offsetHeight+12:12;window.scrollTo({top:el.getBoundingClientRect().top+scrollY-off,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{const g=b.dataset.go,real=targets.some(t=>!t.sample);
+  if(g==='look'){const f=curFx();tab(f.id.startsWith('rec:')?'rec':f.id==='none'&&master?'match':'fx');goTo($('fxp'))}
+  else if(g==='add')$('tf').click();
+  else if(!real){$('tf').click();prog('Add your own photos first, then export them.')}else{$('dsave').open=true;goTo($('dsave'));$('saveall').focus({preventScroll:true})}}))
 function sampleImg(){const W=1500,H=1000,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');let s=11;const r=()=>(s=s*16807%2147483647)/2147483647;
   let g=x.createLinearGradient(0,0,0,H*.64);g.addColorStop(0,'#4f86c6');g.addColorStop(.55,'#a6c4df');g.addColorStop(1,'#f4d6ad');x.fillStyle=g;x.fillRect(0,0,W,H);
   g=x.createRadialGradient(W*.68,H*.52,8,W*.68,H*.52,420);g.addColorStop(0,'rgba(255,240,200,1)');g.addColorStop(.12,'rgba(255,214,150,.65)');g.addColorStop(1,'rgba(255,214,150,0)');x.fillStyle=g;x.fillRect(0,0,W,H);
@@ -775,7 +790,9 @@ $('fxname').addEventListener('click',()=>{const f=curFx();if(f.id!=='none')tab(f
 function keepFx(){try{localStorage.setItem('mtl.fx',JSON.stringify(defFx));localStorage.removeItem('mtl.fxone')}catch(e){}}
 function setFx(id,amt){const t=targets[cur];if(!t)return;const fx={id,amt};
   if(applyAll){targets.forEach(x=>x.fx={...fx});defFx={...fx}}else t.fx=fx;keepFx();unready();syncFx();strip();sched()}
-$('fxgrid').addEventListener('click',e=>{const b=e.target.closest('.fxt');if(!b)return;const f=curFx();setFx(b.dataset.fx,f.id==='none'?100:f.amt)});
+$('fxgrid').addEventListener('click',e=>{const b=e.target.closest('.fxt');if(!b)return;const f=curFx(),off=b.dataset.fx===f.id&&f.id!=='none',id=off?'none':b.dataset.fx;setFx(id,f.id==='none'?100:f.amt);
+  const nm=id==='none'?'Original':FX[id].name,real=targets.filter(t=>!t.sample).length;
+  prog(!real?(id==='none'?'Back to the original sample. Pick a look, then add your own photos.':`${nm} on the sample. Add your photos to use it.`):off?`${FX[f.id].name} removed.`:id==='none'?'Effect removed.':`${nm} applied to ${applyAll||real<2?(real>1?'all '+real+' photos':'your photo'):'this photo'}.`)});
 $('fxamt').addEventListener('input',e=>{const f=curFx();setFx(f.id,+e.target.value)});
 document.querySelectorAll('[data-s]').forEach(b=>b.addEventListener('click',()=>{applyAll=b.dataset.s==='all';
   if(applyAll&&targets[cur])setFx(targets[cur].fx.id,targets[cur].fx.amt);else{keepFx();syncFx()}}));
@@ -790,17 +807,17 @@ function render(){if(!pv){meters(null,null);$('reads').textContent='';return}
   for(let i=0;i<n;i++){g(L[i],A[i],B[i]);rgb(T[0],T[1],T[2],o,4*i);o[4*i+3]=255;if(i%7===0){aL.push(T[0]);aA.push(T[1]);aB.push(T[2])}}
   applyEffect(t.fx,o,pv.out.width,pv.out.height);$('cA').getContext('2d').putImageData(pv.out,0,0);clearTimeout(thT);thT=setTimeout(thumbs,140);
   meters(t.st,stats(aL,aA,aB,aL.length));
-  $('reads').innerHTML=t.sample?`This is a <b>sample photo</b>${sampleSrc&&t.src===sampleSrc?' by Lorena Pop on Unsplash':''}, so you can try looks straight away. Add your own photos to replace it.`:master?`<b>${esc(t.name)}</b> started with a ${esc(vibe(t.st,t.pal).name)} look; now matched to ${esc(master.name)}.`:`<b>${esc(t.name)}</b> has a ${esc(vibe(t.st,t.pal).name)} look. Pick an effect or recipe, or add a master photo to match its colours.`}
+  $('reads').innerHTML=t.sample?`Sample photo${sampleSrc&&t.src===sampleSrc?' by Lorena Pop on Unsplash':''}.`:master?`<b>${esc(t.name)}</b> started with a ${esc(vibe(t.st,t.pal).name)} look; now matched to ${esc(master.name)}.`:`<b>${esc(t.name)}</b> has a ${esc(vibe(t.st,t.pal).name)} look. Pick an effect or recipe, or add a master photo to match its colours.`}
 
 function tint(){const r=document.documentElement.style;if(!master||!master.pal||!master.pal.length){['--o1','--o2','--o3'].forEach(k=>r.removeProperty(k));return}
   const p=[...master.pal].sort((x,y)=>y.C-x.C);[0,1,2].forEach(k=>r.setProperty('--o'+(k+1),(p[k]||p[0]).hex))}
 function renderMaster(){tint();$('mcard').classList.toggle('none',!master);$('mrep').textContent=master?'Replace':'Add';$('mclear').hidden=!master;$('fxp').classList.toggle('nomaster',!master);steps();if(!master){$('msrc').textContent='';upd();render();return}const v=vibe(master.st,master.pal);master.name=v.name;$('mthumb').src=master.thumb||'';
-  $('lname').textContent=v.name;$('tags').innerHTML=v.tags.map(t=>`<li>${esc(t)}</li>`).join('');
+  $('lname').innerHTML=esc(v.name)+(master.file?`<small class="lfile">from ${esc(master.file)}</small>`:'');$('msrc').hidden=!!master.file;$('tags').innerHTML=v.tags.map(t=>`<li>${esc(t)}</li>`).join('');
   $('pbar').innerHTML=master.pal.map(p=>`<i style="flex:${p.s.toFixed(4)};background:${p.hex}"></i>`).join('');
   $('sw').innerHTML=master.pal.map(p=>`<li><i style="background:${p.hex}"></i>${p.hex}<span class="n">${Math.round(p.s*100)}%</span></li>`).join('');
   try{localStorage.setItem('mtl.master2',JSON.stringify(master))}catch(e){}
   unready();render()}
-function setMaster(src,note){const a=analyze(src);master={st:a.st,pal:a.pal,thumb:px(src,480).c.toDataURL('image/jpeg',.85)};$('msrc').textContent=note;renderMaster()}
+function setMaster(src,note,file){const a=analyze(src);master={st:a.st,pal:a.pal,thumb:px(src,480).c.toDataURL('image/jpeg',.85),file:file||''};$('msrc').textContent=note;renderMaster()}
 
 function addTarget(src,name,sample){const a=analyze(src);
   targets.push({src,name,sample,st:a.st,pal:a.pal,fx:{...defFx},thumb:px(src,200).c.toDataURL('image/jpeg',.8)})}
@@ -808,18 +825,26 @@ function select(i){cur=Math.min(i,targets.length-1);const t=targets[cur],v=$('vi
   if(!t){pv=null;for(const id of['cA','cB'])$(id).width=0;v.style.aspectRatio='3/2';v.style.maxWidth=''}
   else if(!pv||pv.t!==t){const P=px(t.src,coarse?1100:1400),lb=toLab(P.d);pv={t,lb,out:new ImageData(P.w,P.h)};
     for(const id of['cA','cB']){const c=$(id);c.width=P.w;c.height=P.h}$('cB').getContext('2d').putImageData(P.d,0,0);
-    const r=P.w/P.h;v.style.aspectRatio=r;v.style.maxWidth=`calc(${narrow?40:68}vh * ${r.toFixed(4)})`}
+    const r=P.w/P.h;v.style.aspectRatio=r;v.style.maxWidth=`calc(${narrow?32:68}vh * ${r.toFixed(4)})`}
   strip();render();upd();syncFx()}
 function strip(){const s=$('strip');s.textContent='';
   targets.forEach((t,k)=>{const w=document.createElement('div');w.className='ti'+(t.sample?' smp':'');
     const b=document.createElement('button');b.type='button';b.className='th'+(k===cur?' on':'');b.setAttribute('aria-label','Show '+t.name);b.title=t.name;
-    const im=document.createElement('img');im.src=t.thumb;im.alt='';b.append(im);if(t.fx.id!=='none'){const bd=document.createElement('span');bd.className='badge';bd.textContent=FX[t.fx.id].name;b.append(bd)}b.onclick=()=>select(k);
+    const im=document.createElement('img');im.src=t.thumb;im.alt='';b.append(im);if(t.fx.id!=='none'&&t.fx.id!==defFx.id){const bd=document.createElement('span');bd.className='badge';bd.textContent=FX[t.fx.id].name;b.append(bd)}b.onclick=()=>select(k);
     const x=document.createElement('button');x.type='button';x.className='x';x.textContent='×';x.setAttribute('aria-label','Remove '+t.name);
     x.onclick=()=>{if(busy)return;ready=null;targets.splice(k,1);select(k<cur?cur-1:cur)};w.append(b,x);s.append(w)});
   const on=s.querySelector('.th.on');if(on){const w=on.parentNode;if(w.offsetLeft<s.scrollLeft||w.offsetLeft+w.offsetWidth>s.scrollLeft+s.clientWidth)s.scrollLeft=w.offsetLeft-8}
-  const n=targets.filter(t=>!t.sample).length;document.body.classList.toggle('has',n>0);steps();$('cnt').textContent=n?`${n} photo${n>1?'s':''}`:'';$('clear').hidden=!n;
-  const b=$('saveall');b.classList.toggle('go',!!ready);b.textContent=!n?'Add your photos':ready?`Tap to save ${ready.length} to Photos`:phoneShare()?`Save to Photos (${n})`:n>1?`Download all (${n})`:'Download'}
-function unready(){if(exported){exported=false;steps()}if(ready){ready=null;strip();prog('Settings changed. Tap Save to Photos again.')}}
+  const n=targets.filter(t=>!t.sample).length;document.body.classList.toggle('has',n>0);steps();$('cnt').textContent=n?`${n} photo${n>1?'s':''}`:'';$('clear').hidden=!n;$('dsave').hidden=!n;
+  const b=$('saveall');b.textContent=!n?'Add your photos':phoneShare()?`Save to Photos (${n})`:n>1?`Download all (${n})`:'Download';autoPrep()}
+function unready(){if(exported){exported=false;steps()}prepGen++;clearTimeout(prepT);prepT=0;if(ready){ready=null;strip()}else autoPrep()}
+let prepT=0,prepGen=0,prepping=false;
+function autoPrep(){if(ready||prepT||prepping||busy||!phoneShare())return;const n=targets.filter(t=>!t.sample).length;if(!n||n!==targets.length||n>12)return;prepT=setTimeout(bgPrep,1200)}
+async function bgPrep(){prepT=0;if(ready||busy)return;const g=++prepGen;prepping=true;
+  const snap=targets.slice(),same=()=>g===prepGen&&!busy&&snap.length===targets.length&&snap.every((t,i)=>t===targets[i]);
+  try{const nm=names(),files=[];for(let k=0;k<snap.length;k++){await new Promise(r=>setTimeout(r,40));if(!same())return;files.push(new File([await full(snap[k])],nm[k],{type:'image/jpeg'}))}
+    if(!same()||!navigator.canShare({files}))return;files.all=true;ready=files}catch(e){}finally{prepping=false;if(!ready&&!same())autoPrep()}}
+async function shareNow(files,again){try{await navigator.share({files});if(files===ready)ready=null;autoPrep();prog(`Done. Check your Photos app for ${files.length} photo${files.length>1?'s':''}.`);mark3()}
+  catch(e){if(e&&e.name==='AbortError')prog('Cancelled. Tap Save to Photos to try again.');else if(e&&e.name==='NotAllowedError'&&again)prog(`Ready. Tap ${again} once more, then choose Save ${files.length>1?files.length+' Images':'Image'}.`,1);else{ready=null;prog('Sharing was blocked; downloading a zip instead');zipAll()}}}
 function phoneShare(){try{return dl===local&&coarse&&!!navigator.canShare&&navigator.canShare({files:[new File(['x'],'t.jpg',{type:'image/jpeg'})]})}catch(e){return false}}
 function loadImg(f){return new Promise((res,rej)=>{const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>res(im);im.onerror=rej;im.src=u})}
 async function addFiles(fs){if(busy)return;const all=fs.length;fs=fs.filter(f=>f.type.startsWith('image/'));const skip=all-fs.length;
@@ -828,7 +853,7 @@ async function addFiles(fs){if(busy)return;const all=fs.length;fs=fs.filter(f=>f
   for(let k=0;k<fs.length;k++){prog(`Adding ${k+1} of ${fs.length}…`,k/fs.length);await tick();
     try{addTarget(await loadImg(fs[k]),fs[k].name,false)}catch(e){bad++}}
   busy=false;pv=null;select(first);prog((bad?`${fs.length-bad} added; ${bad} could not be read.`:`${fs.length} added. `+(master?'Ready to download.':'Pick an effect or recipe, or add a master photo.'))+(skip?` ${skip} file${skip>1?'s':''} skipped (not ${skip>1?'images':'an image'}).`:''))}
-async function masterFile(f){if(!f)return;if(!f.type.startsWith('image/')){prog('That file isn’t an image.');return}try{setMaster(await loadImg(f),'Master: '+f.name);pv&&render();tab('match');prog(`Master look set: ${master.name}. `+(targets.some(t=>!t.sample)?'Your photos now match it.':'Add your photos to apply it.'))}catch(e){prog('Could not read that image')}}
+async function masterFile(f){if(!f)return;if(!f.type.startsWith('image/')){prog('That file isn’t an image.');return}try{setMaster(await loadImg(f),'Master: '+f.name,f.name);pv&&render();tab('match');prog(`Master look set from ${f.name}. `+(targets.some(t=>!t.sample)?'Your photos now match it.':'Add your photos to apply it.'))}catch(e){prog('Could not read that image')}}
 
 $('tf').addEventListener('change',e=>{const fs=[...e.target.files];e.target.value='';addFiles(fs)});
 $('mf').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';masterFile(f)});
@@ -871,13 +896,13 @@ function zipAll(){return run(async()=>{const n=targets.length,nm=names(),files=[
 function prepare(idx){return run(async()=>{const nm=names(),files=[];
   for(let k=0;k<idx.length;k++){prog(`Processing ${k+1} of ${idx.length}…`,k/idx.length);await tick();files.push(new File([await full(targets[idx[k]])],nm[idx[k]],{type:'image/jpeg'}))}
   if(!navigator.canShare({files})){prog('Too many photos to share at once here; downloading a zip instead');busy=false;return zipAll()}
-  ready=files;strip();prog(`Ready. Tap the button again, then choose Save ${files.length>1?files.length+' Images':'Image'}.`,1)})}
+  files.all=idx.length===targets.length;if(!files.all)files.idx=idx[0];ready=files;prog('Opening Save to Photos…',1);busy=false;upd();await shareNow(files,idx.length>1?'Save to Photos':'Save this photo only')})}
 $('saveall').addEventListener('click',()=>{if(busy)return;if(!targets.some(t=>!t.sample)){$('tf').click();return}
-  if(ready){const files=ready;navigator.share({files}).then(()=>{ready=null;strip();prog(`Done. Check your Photos app for ${files.length} photo${files.length>1?'s':''}.`);mark3()})
-    .catch(e=>{if(e&&e.name==='AbortError')prog('Cancelled. Tap the button again to save.');else{ready=null;strip();prog('Sharing was blocked; downloading a zip instead');zipAll()}});return}
-  if(phoneShare())prepare(targets.map((t,k)=>k));else zipAll()});
-$('saveone').addEventListener('click',()=>{if(busy||cur<0)return;ready=null;
-  if(phoneShare())prepare([cur]);else run(async()=>{const t=targets[cur];prog('Rendering…',0);await tick();await dl.save({filename:names()[cur],data:await full(t)});prog('Saved '+t.name);mark3()})});
+  if(ready&&ready.all){shareNow(ready);return}
+  if(phoneShare()){prepGen++;clearTimeout(prepT);prepT=0;ready=null;prepare(targets.map((t,k)=>k))}else zipAll()});
+$('saveone').addEventListener('click',()=>{if(busy||cur<0)return;
+  if(phoneShare()&&ready&&(ready.all||ready.idx===cur)){shareNow(ready.all?[ready[cur]]:ready);return}
+  if(phoneShare()){prepGen++;clearTimeout(prepT);prepT=0;ready=null;prepare([cur])}else run(async()=>{const t=targets[cur];prog('Rendering…',0);await tick();await dl.save({filename:names()[cur],data:await full(t)});prog('Saved '+t.name);mark3()})});
 $('saveeach').addEventListener('click',()=>{if(busy)return;ready=null;strip();run(async()=>{const n=targets.length,nm=names();
   for(let k=0;k<n;k++){prog(`Saving ${k+1} of ${n}…`,k/n);await tick();await dl.save({filename:nm[k],data:await full(targets[k])});await new Promise(r=>setTimeout(r,250))}
   prog(`Saved ${n} photo${n>1?'s':''} as separate files`);mark3()})});
