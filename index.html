@@ -515,18 +515,18 @@ function grader(S){if(!master)return (L,a,b)=>{T[0]=L;T[1]=a;T[2]=b};const M=mas
 
 const FXL=[
  ['none','Original',{}],
- ['vintage','Vintage',{sat:.75,con:-.08,ch:[[20,250,.95],[16,240,1],[30,214,1.06]],sh:[-4,4,10],hi:[12,6,-14],vig:.35,grain:10}],
- ['gold','Kodak Gold',{sat:1.14,con:.18,ch:[[6,255,.94],[4,248,.98],[0,226,1.06]],sh:[4,0,-6],hi:[12,6,-12],vig:.15,grain:6}],
- ['portra','Portra',{sat:.9,con:-.06,ch:[[12,252,.96],[10,248,.99],[12,238,1]],sh:[0,3,6],hi:[10,4,-6],grain:5}],
- ['neg','Classic Neg',{sat:.78,con:.32,ch:[[8,248,1],[10,244,1],[18,230,1]],sh:[-12,6,12],hi:[12,-4,0],grain:7}],
- ['fuji','Fuji',{sat:1.1,con:.16,ch:[[0,246,1.03],[6,252,.97],[8,250,1]],sh:[-4,5,9],hi:[2,5,-3]}],
- ['cine','Cinematic',{sat:1.05,con:.26,sh:[-16,4,18],hi:[18,6,-14],vig:.3}],
- ['matte','Matte',{sat:.85,con:-.2,ch:[[32,236,1],[32,236,1],[36,236,1]]}],
- ['polaroid','Polaroid',{sat:.85,con:.04,ch:[[24,250,.92],[20,245,.95],[32,224,1.06]],sh:[0,6,10],hi:[10,8,-10],vig:.4,grain:4}],
- ['vivid','Vivid',{sat:1.38,con:.2}],
- ['bw','B&W',{mono:1,con:.16}],
- ['noir','Noir',{mono:1,con:.6,ch:[[0,244,1.12],[0,244,1.12],[0,244,1.12]],vig:.55,grain:12}],
- ['sepia','Sepia',{mono:1,con:.06,ch:[[12,250,1],[10,244,1],[8,226,1]],sh:[22,6,-14],hi:[24,12,-14]}]];
+ ['vintage','Havana',{sat:.75,con:-.08,ch:[[20,250,.95],[16,240,1],[30,214,1.06]],sh:[-4,4,10],hi:[12,6,-14],vig:.35,grain:10}],
+ ['gold','Lisbon',{sat:1.14,con:.18,ch:[[6,255,.94],[4,248,.98],[0,226,1.06]],sh:[4,0,-6],hi:[12,6,-12],vig:.15,grain:6}],
+ ['portra','Paris',{sat:.9,con:-.06,ch:[[12,252,.96],[10,248,.99],[12,238,1]],sh:[0,3,6],hi:[10,4,-6],grain:5}],
+ ['neg','Tokyo',{sat:.78,con:.32,ch:[[8,248,1],[10,244,1],[18,230,1]],sh:[-12,6,12],hi:[12,-4,0],grain:7}],
+ ['fuji','Kyoto',{sat:1.1,con:.16,ch:[[0,246,1.03],[6,252,.97],[8,250,1]],sh:[-4,5,9],hi:[2,5,-3]}],
+ ['cine','Los Angeles',{sat:1.05,con:.26,sh:[-16,4,18],hi:[18,6,-14],vig:.3}],
+ ['matte','Copenhagen',{sat:.85,con:-.2,ch:[[32,236,1],[32,236,1],[36,236,1]]}],
+ ['polaroid','Palm Springs',{sat:.85,con:.04,ch:[[24,250,.92],[20,245,.95],[32,224,1.06]],sh:[0,6,10],hi:[10,8,-10],vig:.4,grain:4}],
+ ['vivid','Rio',{sat:1.38,con:.2}],
+ ['bw','Berlin',{mono:1,con:.16}],
+ ['noir','New York',{mono:1,con:.6,ch:[[0,244,1.12],[0,244,1.12],[0,244,1.12]],vig:.55,grain:12}],
+ ['sepia','Cairo',{mono:1,con:.06,ch:[[12,250,1],[10,244,1],[8,226,1]],sh:[22,6,-14],hi:[24,12,-14]}]];
 const FX=Object.fromEntries(FXL.map(f=>[f[0],{name:f[1],...f[2]}]));
 let applyAll=true,defFx={id:'none',amt:100};
 try{const f=JSON.parse(localStorage.getItem('mtl.fx'));if(f&&(FX[f.id]||String(f.id).startsWith('lut:'))&&f.amt>=0&&f.amt<=100)defFx=f;applyAll=localStorage.getItem('mtl.fxone')!=='1'}catch(e){}
