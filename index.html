@@ -466,10 +466,12 @@ function kmeans({n,L,A,B},K=6){let seed=7;const rnd=()=>(seed=(seed*16807)%21474
   return cs.map((c,k)=>({L:c[0],a:c[1],b:c[2],s:cnt[k]/n,C:Math.hypot(c[1],c[2]),h:(Math.atan2(c[2],c[1])*180/Math.PI+360)%360,hex:hex(c[0],c[1],c[2])}))
     .filter(p=>p.s>0).sort((x,y)=>y.s-x.s)}
 const PCT=[.02,.1,.25,.5,.75,.9,.98];
-function rstats(lb){const{n,L,A,B}=lb,Ls=Float32Array.from(L).sort(),Cs=new Float32Array(n);let ca=0,cb=0,cn=0;
-  for(let i=0;i<n;i++){const c=Math.hypot(A[i],B[i]);Cs[i]=c;if(c<12&&L[i]>15&&L[i]<95){ca+=A[i];cb+=B[i];cn++}}Cs.sort();
+function rstats(lb){const{n,L,A,B}=lb,Ls=Float32Array.from(L).sort(),Cs=new Float32Array(n),Cs0=new Float32Array(n);let ca=0,cb=0,cn=0;
+  for(let i=0;i<n;i++){const c=Math.hypot(A[i],B[i]);Cs[i]=c;Cs0[i]=c;if(c<12&&L[i]>15&&L[i]<95){ca+=A[i];cb+=B[i];cn++}}Cs.sort();
   let cast;if(cn>n*.02)cast=[ca/cn,cb/cn];else{const As=Float32Array.from(A).sort(),Bs=Float32Array.from(B).sort();cast=[As[n>>1],Bs[n>>1]]}
-  return {Lp:PCT.map(q=>Ls[Math.min(n-1,Math.floor(q*n))]),cast,Cm:Cs[Math.min(n-1,Math.floor(.6*n))]}}
+  const ba=[[],[],[],[],[]],bb=[[],[],[],[],[]];for(let i=0;i<n;i++){if(Cs0[i]>45)continue;const k=Math.min(4,Math.max(0,L[i]/20|0));ba[k].push(A[i]);bb[k].push(B[i])}
+  const med=v=>{v.sort((x,y)=>x-y);return v[v.length>>1]},tb=ba.map((v,k)=>v.length>n*.01?[med(v),med(bb[k])]:null);
+  return {Lp:PCT.map(q=>Ls[Math.min(n-1,Math.floor(q*n))]),cast,Cm:Cs[Math.min(n-1,Math.floor(.6*n))],tb}}
 function upgradeSt(st){if(st&&Array.isArray(st.Lp)&&st.Lp.length===7&&Array.isArray(st.cast)&&Number.isFinite(st.Cm))return st;
   const z=[-2.054,-1.2816,-.6745,0,.6745,1.2816,2.054],c=[st.mu[1],st.mu[2]],m=Math.hypot(c[0],c[1]),f=m>10?10/m:1;
   return {...st,Lp:z.map(v=>Math.max(0,Math.min(100,st.mu[0]+v*st.sd[0]))),cast:[c[0]*f,c[1]*f],Cm:st.C*.8}}
@@ -520,10 +522,16 @@ function grader(S){if(!master||mode!=='master')return (L,a,b)=>{T[0]=L;T[1]=a;T[
   for(let i=0,j=0;i<=1000;i++){const v=i/10;while(j<tp.length-2&&v>tp[j+1])j++;const f=Math.min(1,Math.max(0,(v-tp[j])/(tp[j+1]-tp[j])));LUT[i]=v+tone*(mp[j]+(mp[j+1]-mp[j])*f-v)}
   const k=1+col*(Math.min(1.35,Math.max(.75,M.Cm/Math.max(S.Cm,1)))-1),dm=Math.hypot(M.cast[0]-S.cast[0],M.cast[1]-S.cast[1]),df=dm>18?18/dm:1,
     d0=col*(M.cast[0]-S.cast[0])*df,d1=col*(M.cast[1]-S.cast[1])*df,c0=S.cast[0],c1=S.cast[1];
+  const capv=(u,v)=>{const m=Math.hypot(u,v),f=m>12?12/m:1;return[col*u*f,col*v*f]},MT=M.tb||[],ST=S.tb||[],
+    BD=[0,1,2,3,4].map(k=>MT[k]&&ST[k]?capv(MT[k][0]-ST[k][0],MT[k][1]-ST[k][1]):[d0,d1]),
+    bdAt=l=>{const p=Math.min(4,Math.max(0,(l-10)/20)),i=Math.min(3,p|0),f=p-i;return[BD[i][0]+(BD[i+1][0]-BD[i][0])*f,BD[i][1]+(BD[i+1][1]-BD[i][1])*f]},
+    warmAcc=master.pal.some(p=>p.C>9&&p.h>15&&p.h<95&&p.s>.01);
   const pal=master.pal,K=pal.length,PL=pal.map(p=>p.L),PA=pal.map(p=>p.a),PB=pal.map(p=>p.b);
   return (L,a,b)=>{const li=L<=0?0:L>=100?1000:(L*10)|0;let l=LUT[li];
     const sw=skinW(L,a,b),w=1-.8*sw;l=L+(l-L)*(1-.45*sw);
-    let x=c0+(a-c0)*(1+(k-1)*w)+d0*w,y=c1+(b-c1)*(1+(k-1)*w)+d1*w;
+    const sh=bdAt(L);let kk=k;
+    if(warmAcc){const C=Math.hypot(a,b);if(C>8){const h=(Math.atan2(b,a)*180/Math.PI+360)%360;if(h>15&&h<95)kk=Math.max(k,1.12)}}
+    let x=c0+(a-c0)*(1+(kk-1)*w)+sh[0]*w,y=c1+(b-c1)*(1+(kk-1)*w)+sh[1]*w;
     if(pull>0){let bd=1e9,j=0;for(let q=0;q<K;q++){const dl=l-PL[q],da=x-PA[q],db=y-PB[q],d=.25*dl*dl+da*da+db*db;if(d<bd){bd=d;j=q}}
       const pw=pull*w*Math.exp(-bd/1600);x+=(PA[j]-x)*pw;y+=(PB[j]-y)*pw;l+=(PL[j]-l)*pw*.25}
     if(mix<1){l=L+(l-L)*mix;x=a+(x-a)*mix;y=b+(y-b)*mix}
