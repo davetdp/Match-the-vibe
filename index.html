@@ -696,13 +696,13 @@ function suggest(sc){sugg=master&&master.feat&&sc.length?sc.sort((x,y)=>x[1]-y[1
   document.querySelectorAll('.fxw').forEach(w=>{const b=w.querySelector('.fxt');w.classList.toggle('sg',!!b&&b.dataset.fx===sugg[0])});
   const el=$('sugg');el.hidden=!sugg.length||!targets.length;if(el.hidden)return;
   el.innerHTML='<span>Closest to your master look</span>'+sugg.map(id=>`<button type="button" class="sgb${curFx().id===id?' on':''}" data-sg="${esc(id)}">${esc(FX[id].name)}</button>`).join('')}
-function thumbs(){if(!pv)return;if(!pv.sq){const s=pv.t.src,w=s.naturalWidth||s.width,h=s.naturalHeight||s.height,m=Math.min(w,h),c=document.createElement('canvas');c.width=c.height=96;
+function thumbs(){bump();if(!pv)return;if(!pv.sq){const s=pv.t.src,w=s.naturalWidth||s.width,h=s.naturalHeight||s.height,m=Math.min(w,h),c=document.createElement('canvas');c.width=c.height=96;
     const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(s,(w-m)/2,(h-m)/2,m,m,0,0,96,96);pv.sq=toLab(x.getImageData(0,0,96,96))}
   const{n,L,A,B}=pv.sq,g=grader(pv.t.st),base=new Uint8ClampedArray(n*4),sc=[];
   for(let i=0;i<n;i++){g(L[i],A[i],B[i]);rgb(T[0],T[1],T[2],base,4*i);base[4*i+3]=255}
   document.querySelectorAll('.fxt').forEach(b=>{const im=new ImageData(new Uint8ClampedArray(base),96,96);const _pre=b.dataset.fx==='none'?null:base;applyEffect({id:b.dataset.fx,amt:100},im.data,96,96);if(_pre&&skinK({id:b.dataset.fx}))protect(im.data,_pre,pv.sqm||(pv.sqm=skinMask(L,A,B,n)),skinK({id:b.dataset.fx}));b.querySelector('canvas').getContext('2d').putImageData(im,0,0);if(master&&master.feat&&b.dataset.fx!=='none')sc.push([b.dataset.fx,fdist(feat(im.data),master.feat)])});suggest(sc)}
 function sched(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;render()})}
-function render(){if(!pv){meters(null,null);$('reads').textContent='';return}
+function render(){bump();if(!pv){meters(null,null);$('reads').textContent='';return}
   const t=pv.t,g=grader(t.st),o=pv.out.data,{n,L,A,B}=pv.lb,aL=[],aA=[],aB=[];
   for(let i=0;i<n;i++){g(L[i],A[i],B[i]);rgb(T[0],T[1],T[2],o,4*i);o[4*i+3]=255;if(i%7===0){aL.push(T[0]);aA.push(T[1]);aB.push(T[2])}}
   {const pre=t.fx.id!=='none'?o.slice():null;applyEffect(t.fx,o,pv.out.width,pv.out.height);if(pre&&skinK(t.fx))protect(o,pre,pv.mask||(pv.mask=skinMask(L,A,B,n)),skinK(t.fx))}$('cA').getContext('2d').putImageData(pv.out,0,0);clearTimeout(thT);thT=setTimeout(thumbs,140);
@@ -788,7 +788,15 @@ function prepare(idx){return run(async()=>{const nm=names(),files=[];
   for(let k=0;k<idx.length;k++){prog(`Processing ${k+1} of ${idx.length}…`,k/idx.length);await tick();files.push(new File([await full(targets[idx[k]])],nm[idx[k]],{type:'image/jpeg'}))}
   if(!navigator.canShare({files})){prog('Too many photos to share at once here; downloading a zip instead');busy=false;return zipAll()}
   ready=files;strip();prog(`Ready. Tap the button again, then choose Save ${files.length>1?files.length+' Images':'Image'}.`,1)})}
+let ver=0,pre=null,preT=0;
+function bump(){ver++;pre=null;clearTimeout(preT);preT=setTimeout(prerender,900)}
+async function prerender(){if(!phoneShare()||!targets.length||targets.length>12)return;if(busy){preT=setTimeout(prerender,900);return}
+  const v=ver,nm=names(),files=[];
+  for(let k=0;k<targets.length;k++){await tick();if(ver!==v)return;try{files.push(new File([await full(targets[k])],nm[k],{type:'image/jpeg'}))}catch(e){return}if(ver!==v)return}
+  if(navigator.canShare({files}))pre={v,files}}
 $('saveall').addEventListener('click',()=>{if(busy||!targets.length)return;
+  if(!ready&&pre&&pre.v===ver&&phoneShare()){const files=pre.files;navigator.share({files}).then(()=>prog(`Done. Check your Photos app for ${files.length} photo${files.length>1?'s':''}.`))
+    .catch(e=>{if(e&&e.name==='AbortError')prog('Cancelled.');else{prog('Sharing was blocked; downloading a zip instead');zipAll()}});return}
   if(ready){const files=ready;navigator.share({files}).then(()=>{ready=null;strip();prog(`Done. Check your Photos app for ${files.length} photo${files.length>1?'s':''}.`)})
     .catch(e=>{if(e&&e.name==='AbortError')prog('Cancelled. Tap the button again to save.');else{ready=null;strip();prog('Sharing was blocked; downloading a zip instead');zipAll()}});return}
   if(phoneShare())prepare(targets.map((t,k)=>k));else zipAll()});
