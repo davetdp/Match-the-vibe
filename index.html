@@ -513,8 +513,9 @@ let mode='preset';const NOFX={id:'none',amt:100};const effFx=t=>mode==='master'?
 function grader(S){if(!master||mode!=='master')return (L,a,b)=>{T[0]=L;T[1]=a;T[2]=b};const M=upgradeSt(master.st);S=upgradeSt(S);const P=prm,tone=P.tone/100,col=P.col/100,pull=P.pull/100,mix=P.mix/100;
   const tp=[0,...S.Lp,100],m0=[0,...M.Lp,100];for(let i=1;i<tp.length;i++)tp[i]=Math.max(tp[i],tp[i-1]+.01);
   const mp=m0.slice(),sl=(j,k)=>Math.min(1.8,Math.max(.45,(m0[k]-m0[j])/(tp[k]-tp[j])));
-  {const sh=mp[4]-tp[4];if(Math.abs(sh)>14)mp[4]=tp[4]+14*Math.sign(sh)}
+  {const cap=10+30*Math.pow(Math.max(0,(tone-.5)/.5),2),sh=mp[4]-tp[4];if(Math.abs(sh)>cap)mp[4]=tp[4]+cap*Math.sign(sh)}
   for(let j=4;j<tp.length-1;j++)mp[j+1]=mp[j]+sl(j,j+1)*(tp[j+1]-tp[j]);for(let j=4;j>0;j--)mp[j-1]=mp[j]-sl(j-1,j)*(tp[j]-tp[j-1]);
+  {const N=mp.length-1,lo=Math.min(mp[0],Math.max(0,m0[1])),hi=Math.max(mp[N],m0[N-1]>=90?100:Math.min(100,m0[N-1]));if(mp[4]-mp[0]>.01){const f=(mp[4]-lo)/(mp[4]-mp[0]);for(let j=0;j<4;j++)mp[j]=mp[4]-(mp[4]-mp[j])*f}if(mp[N]-mp[4]>.01){const f=(hi-mp[4])/(mp[N]-mp[4]);for(let j=5;j<=N;j++)mp[j]=mp[4]+(mp[j]-mp[4])*f}}
   const LUT=new Float32Array(1001);
   for(let i=0,j=0;i<=1000;i++){const v=i/10;while(j<tp.length-2&&v>tp[j+1])j++;const f=Math.min(1,Math.max(0,(v-tp[j])/(tp[j+1]-tp[j])));LUT[i]=v+tone*(mp[j]+(mp[j+1]-mp[j])*f-v)}
   const k=1+col*(Math.min(1.35,Math.max(.75,M.Cm/Math.max(S.Cm,1)))-1),dm=Math.hypot(M.cast[0]-S.cast[0],M.cast[1]-S.cast[1]),df=dm>18?18/dm:1,
