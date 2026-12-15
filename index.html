@@ -138,7 +138,7 @@ details[open]>summary::after{transform:rotate(-135deg)}
 .sugg span::before{content:"✦ ";color:var(--acc)}
 .sgb{min-height:36px;padding:0 14px;border-radius:99px;border:1px solid var(--acc);background:transparent;color:var(--ink);font:600 14px Archivo,sans-serif;cursor:pointer}
 .sgb.on{background:var(--acc);color:#fff}
-.fxw.sg::after{content:"Best match";position:absolute;left:50%;top:-6px;transform:translateX(-50%);background:var(--acc);color:#fff;font:700 10px/1 Archivo,sans-serif;padding:3px 6px;border-radius:99px;white-space:nowrap;pointer-events:none}
+.fxw.sg::after{content:"Suggested";position:absolute;left:50%;top:-6px;transform:translateX(-50%);background:var(--acc);color:#fff;font:700 10px/1 Archivo,sans-serif;padding:3px 6px;border-radius:99px;white-space:nowrap;pointer-events:none}
 .fxgrid{padding-top:10px!important}
 .fxt[aria-pressed=true]{border-color:var(--acc)}
 .fxt[aria-pressed=true] span{font-weight:700}
@@ -702,15 +702,37 @@ function feat(d){const n=d.length/4,Ls=new Float32Array(n),H=new Float32Array(6)
 function fdist(a,b){let d=0;for(let i=0;i<3;i++)d+=Math.abs(a.l[i]-b.l[i])/8;d+=Math.abs(a.c-b.c)/4;for(let i=0;i<6;i++)d+=Math.abs(a.h[i]-b.h[i])*3;return d}
 function featOf(src){return feat(px(src,140).d.data)}
 let sugg=[];
-function suggest(sc){sugg=master&&master.feat&&sc.length?sc.sort((x,y)=>x[1]-y[1]).slice(0,2).map(x=>x[0]):[];
+const SGR=[
+ ['people','skin tones',['portra','fuji']],
+ ['dark','low light',['cine','neg']],
+ ['flat','flat light',['vivid','city:newyork']],
+ ['colour','bold colour',['matte','vintage']],
+ ['warm','warm light',['gold','polaroid']],
+ ['red','red accents',['city:berlin','city:oslo']],
+ ['contrast','strong light and shadow',['noir','bw']],
+ ['cool','cool light',['gold','portra']],
+ ['muted','muted colour',['fuji','vivid']],
+ ['bright','bright, airy light',['polaroid','matte']]];
+function photoSug(L,A,B,n){const Ls=[];let sk=0,Cs=0,red=0,ma=0,mb=0,lowC=0;
+  for(let i=0;i<n;i++){const l=L[i],a=A[i],b=B[i],C=Math.hypot(a,b);Ls.push(l);Cs+=C;ma+=a;mb+=b;if(C<12)lowC++;
+    if(skinW(l,a,b)>.5&&l>25&&l<90)sk++;
+    if(C>25){const h=(Math.atan2(b,a)*180/Math.PI+360)%360;if(h<35||h>335)red++}}
+  Ls.sort((x,y)=>x-y);const p=q=>Ls[Math.min(n-1,q*n|0)],lo=p(.05),mid=p(.5),hi=p(.95),con=hi-lo,Cm=Cs/n;
+  sk/=n;red/=n;ma/=n;mb/=n;lowC/=n;
+  const s={people:sk>.04&&sk<.2&&mid>35&&mid<85?2+sk*10:0,cool:mb<-8?(-8-mb)/4+1:0,muted:Cm<11&&mid>=32?(11-Cm)/3+1:0,bright:mid>=72?(mid-72)/6+1:0,dark:mid<32?(32-mid)/8+1:0,flat:con<55?(55-con)/10+1:0,colour:Cm>20?(Cm-20)/6+1:0,
+    warm:mb>14&&mb>Math.abs(ma)*1.2?(mb-14)/5+1:0,red:red>.03&&lowC>.55?red*20+1:0,contrast:con>80&&Cm<14?1.3+(con-80)/10:0};
+  let best=null,bs=0;for(const r of SGR)if(s[r[0]]>bs){bs=s[r[0]];best=r}
+  return best||['any','this photo',['portra','matte']]}
+function suggest(){const t=pv&&pv.t,el=$('sugg');
+  sugg=t&&!master&&t.sg?t.sg[2].filter(id=>FX[id]):[];
   document.querySelectorAll('.fxw').forEach(w=>{const b=w.querySelector('.fxt');w.classList.toggle('sg',!!b&&b.dataset.fx===sugg[0])});
-  const el=$('sugg');el.hidden=!sugg.length||!targets.length;if(el.hidden)return;
-  el.innerHTML='<span>Closest to your master look</span>'+sugg.map(id=>`<button type="button" class="sgb${curFx().id===id?' on':''}" data-sg="${esc(id)}">${esc(FX[id].name)}</button>`).join('')}
+  el.hidden=!sugg.length;if(el.hidden)return;
+  el.innerHTML=`<span>Suggested for ${esc(t.sg[1])}</span>`+sugg.map(id=>`<button type="button" class="sgb${curFx().id===id?' on':''}" data-sg="${esc(id)}">${esc(FX[id].name)}</button>`).join('')}
 function thumbs(){bump();if(!pv)return;if(!pv.sq){const s=pv.t.src,w=s.naturalWidth||s.width,h=s.naturalHeight||s.height,m=Math.min(w,h),c=document.createElement('canvas');c.width=c.height=96;
     const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(s,(w-m)/2,(h-m)/2,m,m,0,0,96,96);pv.sq=toLab(x.getImageData(0,0,96,96))}
   const{n,L,A,B}=pv.sq,g=grader(pv.t.st),base=new Uint8ClampedArray(n*4),sc=[];
   for(let i=0;i<n;i++){g(L[i],A[i],B[i]);rgb(T[0],T[1],T[2],base,4*i);base[4*i+3]=255}
-  document.querySelectorAll('.fxt').forEach(b=>{const im=new ImageData(new Uint8ClampedArray(base),96,96);const _pre=b.dataset.fx==='none'?null:base;applyEffect({id:b.dataset.fx,amt:100},im.data,96,96);if(_pre&&skinK({id:b.dataset.fx}))protect(im.data,_pre,pv.sqm||(pv.sqm=skinMask(L,A,B,n)),skinK({id:b.dataset.fx}));b.querySelector('canvas').getContext('2d').putImageData(im,0,0);if(master&&master.feat&&b.dataset.fx!=='none')sc.push([b.dataset.fx,fdist(feat(im.data),master.feat)])});suggest(sc)}
+  document.querySelectorAll('.fxt').forEach(b=>{const im=new ImageData(new Uint8ClampedArray(base),96,96);const _pre=b.dataset.fx==='none'?null:base;applyEffect({id:b.dataset.fx,amt:100},im.data,96,96);if(_pre&&skinK({id:b.dataset.fx}))protect(im.data,_pre,pv.sqm||(pv.sqm=skinMask(L,A,B,n)),skinK({id:b.dataset.fx}));b.querySelector('canvas').getContext('2d').putImageData(im,0,0);});if(!pv.t.sg)pv.t.sg=photoSug(L,A,B,n);suggest()}
 function sched(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;render()})}
 function render(){bump();if(!pv){meters(null,null);$('reads').textContent='';return}
   const t=pv.t,g=grader(t.st),o=pv.out.data,{n,L,A,B}=pv.lb,aL=[],aA=[],aB=[];
