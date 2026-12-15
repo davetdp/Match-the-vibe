@@ -798,7 +798,7 @@ function select(i){cur=Math.min(i,targets.length-1);const t=targets[cur],v=$('vi
   if(!t){pv=null;for(const id of['cA','cB'])$(id).width=0;v.style.aspectRatio='3/2';v.style.maxWidth=''}
   else if(!pv||pv.t!==t){const P=px(t.src,coarse?1100:1400),lb=toLab(P.d);pv={t,lb,out:new ImageData(P.w,P.h)};
     for(const id of['cA','cB']){const c=$(id);c.width=P.w;c.height=P.h}$('cB').getContext('2d').putImageData(P.d,0,0);
-    const r=P.w/P.h;v.style.aspectRatio=r;if(narrow){v.style.maxWidth=`calc((100vh - 178px) * ${r.toFixed(4)})`;v.style.maxWidth=`calc((100dvh - 178px - env(safe-area-inset-bottom)) * ${r.toFixed(4)})`}else v.style.maxWidth=`calc(68vh * ${r.toFixed(4)})`}
+    const r=P.w/P.h;v.style.aspectRatio=r;if(narrow){v.style.maxWidth=`calc(min(100vh - 178px, 60vh) * ${r.toFixed(4)})`;v.style.maxWidth=`calc(min(100svh - 178px - env(safe-area-inset-bottom), 60svh) * ${r.toFixed(4)})`}else v.style.maxWidth=`calc(68vh * ${r.toFixed(4)})`}
   strip();render();upd();syncFx()}
 function strip(){const s=$('strip');s.textContent='';
   targets.forEach((t,k)=>{const w=document.createElement('div');w.className='ti';
