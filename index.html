@@ -834,11 +834,30 @@ function strip(){const s=$('strip');s.textContent='';
 function unready(){if(ready){ready=null;strip();prog('Settings changed. Tap Save to Photos again.')}}
 function phoneShare(){try{return dl===local&&coarse&&!!navigator.canShare&&navigator.canShare({files:[new File(['x'],'t.jpg',{type:'image/jpeg'})]})}catch(e){return false}}
 function loadImg(f){return new Promise((res,rej)=>{const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>res(im);im.onerror=rej;im.src=u})}
+
+var sessOn=false,sessT=0;
+const sdbP=(()=>{let p=null;return()=>p||(p=new Promise(res=>{try{const r=indexedDB.open('mtv-session',1);r.onupgradeneeded=()=>r.result.createObjectStore('b');r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}}))})();
+const sid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+async function sessPut(t){const db=await sdbP();if(!db||!t.blob)return;try{db.transaction('b','readwrite').objectStore('b').put(t.blob,t.sid)}catch(e){}}
+function sessSave(){if(!sessOn)return;clearTimeout(sessT);sessT=setTimeout(async()=>{
+  const list=targets.filter(t=>t.sid).map(t=>({sid:t.sid,name:t.name,fx:t.fx,adj:t.adj||{}}));
+  try{localStorage.setItem('mtl.sess',JSON.stringify({ts:Date.now(),cur,mode,list}))}catch(e){}
+  const db=await sdbP();if(!db)return;try{const st=db.transaction('b','readwrite').objectStore('b'),keep=new Set(list.map(x=>x.sid));const rq=st.getAllKeys();rq.onsuccess=()=>{for(const k of rq.result)if(!keep.has(k))st.delete(k)}}catch(e){}},700)}
+async function sessRestore(){let m=null;try{m=JSON.parse(localStorage.getItem('mtl.sess'))}catch(e){}
+  const db=await sdbP();
+  if(!m||!Array.isArray(m.list)||!m.list.length||Date.now()-m.ts>7*864e5||!db){try{localStorage.removeItem('mtl.sess');db&&db.transaction('b','readwrite').objectStore('b').clear()}catch(e){}sessOn=true;return}
+  busy=true;upd();let n=0;
+  for(const it of m.list){prog(`Restoring ${n+1} of ${m.list.length}…`,n/m.list.length);
+    const blob=await new Promise(r=>{try{const q=db.transaction('b').objectStore('b').get(it.sid);q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}});
+    if(!blob)continue;try{addTarget(await loadImg(blob),it.name,false);const t=targets[targets.length-1];t.blob=blob;t.sid=it.sid;t.fx=it.fx||{...defFx};t.adj=it.adj||{};n++}catch(e){}}
+  busy=false;sessOn=true;if(!n){upd();prog('');return}
+  pv=null;if(m.mode==='master'&&master)setLookMode('master');select(Math.min(m.cur|0,targets.length-1));syncFx();
+  prog(`Restored ${n} photo${n>1?'s':''} from last time.`)}
 async function addFiles(fs){fs=fs.filter(f=>f.type.startsWith('image/'));if(!fs.length||busy)return;
   ready=null;if(targets.every(t=>t.sample))targets=[];const first=targets.length;let bad=0;busy=true;upd();
   for(let k=0;k<fs.length;k++){prog(`Adding ${k+1} of ${fs.length}…`,k/fs.length);await tick();
-    try{addTarget(await loadImg(fs[k]),fs[k].name,false)}catch(e){bad++}}
-  busy=false;pv=null;select(first);if(narrow)setTimeout(()=>document.querySelector('.viewwrap').scrollIntoView({block:'start',behavior:'smooth'}),60);prog(bad?`${bad} file${bad>1?'s':''} could not be read`:`${fs.length-bad} added. `+(master?'Ready to download.':'Pick a preset, or add a master photo.'))}
+    try{addTarget(await loadImg(fs[k]),fs[k].name,false);const t=targets[targets.length-1];t.blob=fs[k];t.sid=sid();sessPut(t)}catch(e){bad++}}
+  busy=false;pv=null;select(first);if(narrow)setTimeout(()=>document.querySelector('.viewwrap').scrollIntoView({block:'start',behavior:'smooth'}),60);prog(bad?`${bad} file${bad>1?'s':''} could not be read`:`${fs.length-bad} added. `+(master?'Ready to download.':'Pick a preset.'))}
 function setLookMode(m){view='look';if(mode===m){syncTabs();return}mode=m;document.body.classList.toggle('mmode',m==='master');
   document.querySelectorAll('#mtabs [data-m]').forEach(b=>b.setAttribute('aria-selected',b.dataset.m===m?'true':'false'));
   $('dadj').open=true;if(ready){ready=null}strip();syncFx();syncTabs();render()}
@@ -906,7 +925,7 @@ function prepare(idx){return run(async()=>{const nm=names(),files=[];
   if(!navigator.canShare({files})){prog('Too many photos to share at once here; downloading a zip instead');busy=false;return zipAll()}
   ready=files;strip();prog(`Ready. Tap the button again, then choose Save ${files.length>1?files.length+' Images':'Image'}.`,1)})}
 let ver=0,pre=null,preT=0;
-function bump(){ver++;pre=null;clearTimeout(preT);preT=setTimeout(prerender,900)}
+function bump(){if(typeof sessSave==='function')sessSave();ver++;pre=null;clearTimeout(preT);preT=setTimeout(prerender,900)}
 async function prerender(){if(!phoneShare()||!targets.length||targets.length>12)return;if(busy){preT=setTimeout(prerender,900);return}
   const v=ver,nm=names(),files=[];
   for(let k=0;k<targets.length;k++){await tick();if(ver!==v)return;try{files.push(new File([await full(targets[k])],nm[k],{type:'image/jpeg'}))}catch(e){return}if(ver!==v)return}
@@ -942,7 +961,7 @@ $('dmood').open=!narrow;
 syncCtl();upd();
 let saved=null;try{saved=JSON.parse(localStorage.getItem('mtl.master2'))}catch(e){}
 if(saved&&saved.st&&Array.isArray(saved.pal)&&saved.pal.length){master=saved;renderMaster();$('msrc').textContent='Master: the look you set last time.';reanalyse()}else renderMaster();
-select(-1);if(!narrow)prog(master?'Select photos to apply the look.':'Select photos to start. A master photo is optional.');
+select(-1);if(!narrow)prog(master?'Select photos to apply the look.':'Select photos to start. A master photo is optional.');sessRestore();
 }
 </script>
 </body>
