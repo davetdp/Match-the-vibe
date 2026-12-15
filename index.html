@@ -270,6 +270,8 @@ body.mmode #fxp{display:none}
 .strip{margin:0 0 8px}
 .strip:empty{display:none}
 #reads{display:none}
+body.noph #mtabs,body.noph #fxp,body.noph #dadj,body.noph #dsave,body.noph #saveall{display:none!important}
+body.noph .dock{grid-template-columns:minmax(0,1fr)}
 </style>
 </head>
 <body>
@@ -378,9 +380,6 @@ body.mmode #fxp{display:none}
   </section>
 </main>
 
-<footer class="band foot">
-  <p>Everything runs in your browser. Your photos, presets, recipes and LUTs stay on this device; nothing is uploaded.</p>
-</footer>
 
 <div class="modal" id="recm" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="rect">
@@ -837,7 +836,7 @@ $('cB').style.clipPath='inset(0 50% 0 0)';
 
 let pT=0;function prog(msg,f){const d=$('dstat');d.textContent='';clearTimeout(pT);d.classList.remove('fade');if(!msg)return;if(narrow&&f==null)pT=setTimeout(()=>d.classList.add('fade'),4000);const s=document.createElement('span');s.textContent=msg;d.append(s);
   if(f!=null){const p=document.createElement('div');p.className='prog';const i=document.createElement('i');i.style.width=(f*100).toFixed(1)+'%';p.append(i);d.append(p)}}
-function upd(){const ok=!!dl&&targets.length>0&&!busy;for(const id of['saveall','saveone','savezip'])$(id).disabled=!ok;$('savelook').disabled=!dl||!master;$('copy').disabled=!master;
+function upd(){document.body.classList.toggle('noph',!targets.length);document.querySelectorAll('.dock label[for=tf]').forEach(l=>l.classList.toggle('pri',!targets.length));const ok=!!dl&&targets.length>0&&!busy;for(const id of['saveall','saveone','savezip'])$(id).disabled=!ok;$('savelook').disabled=!dl||!master;$('copy').disabled=!master;
   $('saveall').title=dl?'':'Downloads are not available in this view'}
 
 const CRC=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;CRC[n]=c>>>0}
