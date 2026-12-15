@@ -267,6 +267,8 @@ body.mmode #fxp{display:none}
 #dadj .ctrls .ctl{display:none}
 #dadj .ctrls .ctl.on{display:block}
 #dadj .ctl small{margin-top:-4px}
+.strip{margin:0 0 8px}
+.strip:empty{display:none}
 </style>
 </head>
 <body>
@@ -284,6 +286,7 @@ body.mmode #fxp{display:none}
       <label class="btn pri desk-only" for="tf">Select photos</label>
       <input type="file" id="tf" accept="image/*" multiple class="sr">
     </div>
+    <div class="strip" id="strip" aria-label="Selected photos"></div>
     <div class="viewwrap">
       <div class="view" id="view">
         <canvas id="cA"></canvas><canvas id="cB"></canvas>
@@ -307,7 +310,6 @@ body.mmode #fxp{display:none}
     <details id="dadj" open>
       <summary>Match Master Look<span class="sumv" id="mname">Optional</span></summary>
       <div id="mcard">
-        <p class="note mintro">Copy the colours, light and mood of one photo onto all your photos. Skip it if you only want presets.</p>
         <div class="mtop">
           <div class="mimgw"><label class="mimg" for="mf" aria-label="Replace master photo"><img id="mthumb" alt="Master photo"><span class="medit" aria-hidden="true"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></svg></span><span class="mempty">Add a master photo (optional)<small>Copy its colours and mood onto your photos, or skip this and just use presets</small></span></label><button class="mx" id="mclear" type="button" aria-label="Clear master" hidden>✕</button></div>
           <div class="mrest">
@@ -332,7 +334,7 @@ body.mmode #fxp{display:none}
           <ul class="sw" id="sw" aria-label="Master palette"></ul>
           <div id="meters"></div>
           <p class="legend">Grey bar is the master. Ring is the photo on screen before, red dot is after.</p>
-          <div class="row">
+          <div class="row" hidden>
             <button class="btn" id="copy" type="button">Copy look</button>
             <button class="btn" id="savelook" type="button">Save look</button>
             <label class="btn" for="lf">Load look</label>
@@ -343,12 +345,11 @@ body.mmode #fxp{display:none}
           <summary>How matching works</summary>
           <p class="note">The tool reads the master's light and colour: how bright its shadows, midtones and highlights are, its colour cast (taken from greys and whites), how rich its colours are, and its six key colours.</p>
           <p class="note">Each photo is moved toward that look: its tone first, then its colour balance and saturation, then a gentle pull toward the key colours. Big shifts are capped, so a very dark or very colourful master won't ruin a photo, and skin tones are protected so faces stay natural.</p>
-          <p class="note">The master look is remembered on this device. Save look exports it as a file you can load later or share.</p>
+          <p class="note">The master look is remembered on this device, so it is still there next time you open the tool.</p>
         </details>
       </div>
     </details>
 
-    <div class="strip" id="strip" aria-label="Selected photos"></div>
     <p class="reads" id="reads"></p>
 
     <details id="dsave">
@@ -790,7 +791,7 @@ function renderMaster(){$('mcard').classList.toggle('none',!master);$('mdot').hi
   try{localStorage.setItem('mtl.master2',JSON.stringify(master))}catch(e){}
   unready();render()}
 function reanalyse(){if(!master||(master.st&&master.st.Lp&&master.feat)||!master.thumb)return;const im=new Image();im.onload=()=>{if(!master)return;if(!master.st.Lp){const a=analyze(im);master.st=a.st;master.pal=a.pal}master.feat=featOf(im);renderMaster();sched()};im.src=master.thumb}
-function setMaster(src,note){const a=analyze(src);master={st:a.st,pal:a.pal,feat:featOf(src),thumb:px(src,480).c.toDataURL('image/jpeg',.85)};$('msrc').textContent=note;renderMaster();setMode('master')}
+function setMaster(src,note){const a=analyze(src);master={st:a.st,pal:a.pal,feat:featOf(src),thumb:px(src,480).c.toDataURL('image/jpeg',.85)};$('msrc').textContent=note;renderMaster();setLookMode('master')}
 
 function addTarget(src,name,sample){const a=analyze(src);
   targets.push({src,name,sample,st:a.st,pal:a.pal,fx:{...defFx},thumb:px(src,200).c.toDataURL('image/jpeg',.8)})}
@@ -817,10 +818,10 @@ async function addFiles(fs){fs=fs.filter(f=>f.type.startsWith('image/'));if(!fs.
   for(let k=0;k<fs.length;k++){prog(`Adding ${k+1} of ${fs.length}…`,k/fs.length);await tick();
     try{addTarget(await loadImg(fs[k]),fs[k].name,false)}catch(e){bad++}}
   busy=false;pv=null;select(first);if(narrow)setTimeout(()=>document.querySelector('.viewwrap').scrollIntoView({block:'start',behavior:'smooth'}),60);prog(bad?`${bad} file${bad>1?'s':''} could not be read`:`${fs.length-bad} added. `+(master?'Ready to download.':'Pick a preset, or add a master photo.'))}
-function setMode(m){if(mode===m)return;mode=m;document.body.classList.toggle('mmode',m==='master');
+function setLookMode(m){if(mode===m)return;mode=m;document.body.classList.toggle('mmode',m==='master');
   document.querySelectorAll('#mtabs [data-m]').forEach(b=>b.setAttribute('aria-selected',b.dataset.m===m?'true':'false'));
   $('dadj').open=true;if(ready){ready=null}strip();syncFx();render()}
-$('mtabs').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b&&!busy)setMode(b.dataset.m)});
+$('mtabs').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b&&!busy)setLookMode(b.dataset.m)});
 async function masterFile(f){if(!f||!f.type.startsWith('image/'))return;try{setMaster(await loadImg(f),'Master: '+f.name);pv&&render()}catch(e){prog('Could not read that image')}}
 
 $('tf').addEventListener('change',e=>{const fs=[...e.target.files];e.target.value='';addFiles(fs)});
