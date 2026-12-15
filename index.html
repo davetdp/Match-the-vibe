@@ -247,6 +247,26 @@ body.mmode #fxp{display:none}
 #dadj .mctl h3{margin-top:12px}
 #dfine{margin-top:10px}
 @media(max-width:700px){.viewwrap{position:sticky;top:0;z-index:6}}
+.mimgw{position:relative}
+.medit{display:none;position:absolute;right:4px;bottom:4px;width:24px;height:24px;border-radius:50%;background:rgb(0 0 0/.65);color:#fff;place-items:center}
+#mcard:not(.none) .medit{display:grid}
+#mcard:not(.none) .mimg .rep{display:none}
+.mx{position:absolute;top:-7px;right:-7px;width:24px;height:24px;border-radius:50%;border:2px solid var(--bg);background:var(--ink);color:var(--bg);font-size:11px;font-weight:700;cursor:pointer;display:grid;place-items:center;padding:0;z-index:2}
+.mx[hidden]{display:none}
+#mcard .mbtns{display:none}
+#mcard:not(.none) #msrc{display:none}
+#mcard:not(.none) .tags li{font-size:12px;padding:3px 9px}
+#mcard:not(.none) .pbar{height:8px;border-radius:4px;margin:10px 0 0}
+.mstr{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}
+.mlab{font-weight:700;font-size:15px}
+.mstr .seg button{min-height:36px;padding:0 14px;font-size:14px}
+.ftabs{display:flex;gap:6px;margin-top:12px;overflow-x:auto;scrollbar-width:none}
+.ftabs button{flex:1;min-height:34px;border:1px solid var(--line);background:transparent;color:var(--mute);border-radius:99px;font:600 13px Archivo,sans-serif;white-space:nowrap;padding:0 10px;cursor:pointer}
+.ftabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#dadj .ctrls{display:block;margin-top:10px}
+#dadj .ctrls .ctl{display:none}
+#dadj .ctrls .ctl.on{display:block}
+#dadj .ctl small{margin-top:-4px}
 </style>
 </head>
 <body>
@@ -289,7 +309,7 @@ body.mmode #fxp{display:none}
       <div id="mcard">
         <p class="note mintro">Copy the colours, light and mood of one photo onto all your photos. Skip it if you only want presets.</p>
         <div class="mtop">
-          <label class="mimg" for="mf"><img id="mthumb" alt="Master photo"><span class="rep">Tap to replace</span><span class="mempty">Add a master photo (optional)<small>Copy its colours and mood onto your photos, or skip this and just use presets</small></span></label>
+          <div class="mimgw"><label class="mimg" for="mf" aria-label="Replace master photo"><img id="mthumb" alt="Master photo"><span class="medit" aria-hidden="true"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></svg></span><span class="mempty">Add a master photo (optional)<small>Copy its colours and mood onto your photos, or skip this and just use presets</small></span></label><button class="mx" id="mclear" type="button" aria-label="Clear master" hidden>✕</button></div>
           <div class="mrest">
             <p class="lookname" id="lname">Reading…</p>
             <ul class="tags" id="tags"></ul>
@@ -299,17 +319,13 @@ body.mmode #fxp{display:none}
         <p class="note" id="msrc"></p>
         <div class="row mbtns">
           <label class="btn" for="mf" id="mrep">Choose</label><input type="file" id="mf" accept="image/*" class="sr">
-          <button class="btn ghost" id="mclear" type="button" hidden>Clear master</button>
         </div>
         <div class="mrest mctl">
-          <h3>Match strength</h3>
-          <div class="seg" role="group" aria-label="Presets">
+          <div class="mstr"><span class="mlab">Strength</span><div class="seg" role="group" aria-label="Match strength">
             <button type="button" data-p="subtle">Subtle</button><button type="button" data-p="match">Match</button><button type="button" data-p="strong">Strong</button>
-          </div>
-          <details id="dfine"><summary>Fine-tune</summary>
+          </div></div>
+          <div class="ftabs" id="ftabs" role="tablist" aria-label="Fine-tune"></div>
           <div class="ctrls" id="ctrls"></div>
-          <p class="note">Settings apply to every photo in the batch.</p>
-          </details>
         </div>
         <details id="dmood" class="mrest">
           <summary>Palette and mood readings</summary>
@@ -457,6 +473,9 @@ const CT=[['tone','Tone match','Lightness and contrast'],['col','Colour match','
 let prm={...PRE.match};
 try{const s=JSON.parse(localStorage.getItem('mtl.prm'));if(s&&CT.every(([k])=>typeof s[k]==='number'))prm=s}catch(e){}
 $('ctrls').innerHTML=CT.map(([k,n,h])=>`<div class="ctl"><label for="r-${k}">${n}<output id="o-${k}"></output></label><input type="range" id="r-${k}" min="0" max="100"><small>${h}</small></div>`).join('');
+{const FT={tone:'Tone',col:'Colour',pull:'Palette',mix:'Mix'},ft=$('ftabs');ft.innerHTML=CT.map(([k])=>`<button type="button" role="tab" data-k="${k}">${FT[k]||k}</button>`).join('');
+ const pick=k=>{ft.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-selected',b.dataset.k===k?'true':'false'));document.querySelectorAll('#ctrls .ctl').forEach(c=>c.classList.toggle('on',!!c.querySelector('#r-'+k)))};
+ ft.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)pick(b.dataset.k)});pick('tone')}
 function syncCtl(){CT.forEach(([k])=>{$('r-'+k).value=prm[k];$('o-'+k).textContent=prm[k]+'%'});
   document.querySelectorAll('[data-p]').forEach(b=>{const p=PRE[b.dataset.p];b.classList.toggle('on',CT.every(([k])=>p[k]===prm[k]))})}
 CT.forEach(([k])=>$('r-'+k).addEventListener('input',e=>{prm[k]=+e.target.value;syncCtl();keep();unready();sched()}));
