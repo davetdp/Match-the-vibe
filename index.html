@@ -348,7 +348,7 @@ body.noph #adjp{display:none}
         </div>
         <div class="mrest mctl">
           <div class="mstr"><span class="mlab">Strength</span><div class="seg" role="group" aria-label="Match strength">
-            <button type="button" data-p="subtle">Subtle</button><button type="button" data-p="match">Match</button><button type="button" data-p="strong">Strong</button>
+            <button type="button" data-p="subtle">Light</button><button type="button" data-p="match">Balanced</button><button type="button" data-p="strong">Full</button>
           </div></div>
           <div class="ftabs" id="ftabs" role="tablist" aria-label="Fine-tune"></div>
           <div class="ctrls" id="ctrls"></div>
@@ -494,8 +494,8 @@ function meters(before,after){if(!master){$('meters').innerHTML='';return}$('met
 let master=null,targets=[],cur=-1,pv=null,dl=null,raf=0,busy=false,ready=null;
 const PRE={subtle:{tone:50,col:60,pull:0,mix:100},match:{tone:85,col:100,pull:20,mix:100},strong:{tone:100,col:100,pull:55,mix:100}};
 const CT=[['tone','Tone match','Lightness and contrast'],['col','Colour match','White balance and saturation'],['pull','Palette pull','Snap colours toward the master palette'],['mix','Overall mix','Blend with the original']];
-let prm={...PRE.match};
-try{const s=JSON.parse(localStorage.getItem('mtl.prm'));if(s&&CT.every(([k])=>typeof s[k]==='number'))prm=s}catch(e){}
+let prm={...PRE.strong};
+try{const s=JSON.parse(localStorage.getItem('mtl.prm'));if(s&&CT.every(([k])=>typeof s[k]==='number')&&localStorage.getItem('mtl.prmv')==='2')prm=s;localStorage.setItem('mtl.prmv','2')}catch(e){}
 $('ctrls').innerHTML=CT.map(([k,n,h])=>`<div class="ctl"><label for="r-${k}">${n}<output id="o-${k}"></output></label><input type="range" id="r-${k}" min="0" max="100"><small>${h}</small></div>`).join('');
 {const FT={tone:'Tone',col:'Colour',pull:'Palette',mix:'Mix'},ft=$('ftabs');ft.innerHTML=CT.map(([k])=>`<button type="button" role="tab" data-k="${k}">${FT[k]||k}</button>`).join('');
  const pick=k=>{ft.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-selected',b.dataset.k===k?'true':'false'));document.querySelectorAll('#ctrls .ctl').forEach(c=>c.classList.toggle('on',!!c.querySelector('#r-'+k)))};
