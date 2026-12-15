@@ -269,12 +269,13 @@ body.mmode #fxp{display:none}
 #dadj .ctl small{margin-top:-4px}
 .strip{margin:0 0 8px}
 .strip:empty{display:none}
+#reads{display:none}
 </style>
 </head>
 <body>
 <header class="band top">
   <h1 class="brandh"><svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="mg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb07a"/><stop offset=".55" stop-color="#ff6a4d"/><stop offset="1" stop-color="#ff3d6e"/></linearGradient></defs><circle cx="50" cy="50" r="47" fill="url(#mg)"/><g class="blades" stroke="rgba(0,0,0,.32)" stroke-width="4" stroke-linecap="round"><path d="M50 34L89 30"/><path d="M50 34L89 30" transform="rotate(60 50 50)"/><path d="M50 34L89 30" transform="rotate(120 50 50)"/><path d="M50 34L89 30" transform="rotate(180 50 50)"/><path d="M50 34L89 30" transform="rotate(240 50 50)"/><path d="M50 34L89 30" transform="rotate(300 50 50)"/></g><circle cx="50" cy="50" r="16" fill="#07070a"/></svg>Match the vibes</h1>
-  <p>Give all your photos one look. Pick from city presets or your own recipes and LUTs, or copy the colours of a master photo. Then save them straight to your Photos. Everything runs on your device; nothing is uploaded.</p>
+  <p>One look for all your photos. Runs on your device; nothing is uploaded.</p>
 </header>
 
 <main class="band grid">
@@ -366,7 +367,7 @@ body.mmode #fxp{display:none}
         <button class="btn" id="saveone" type="button">Save this photo only</button>
         <button class="btn" id="savezip" type="button">Download as .zip</button>
       </div>
-      <p class="note">On iPhone and Android, Save to Photos works in two taps: the first prepares the photos, the second opens the share sheet. Choose <b>Save Images</b> to add them to Photos. Download as .zip saves one file to Files instead.</p>
+      <p class="note">On iPhone and Android, Save to Photos opens the share sheet. Choose <b>Save Images</b> to add them to Photos. Download as .zip saves one file to Files instead.</p>
     </details>
 
     <div class="dock" id="dock">
@@ -852,7 +853,7 @@ function zip(files){const enc=new TextEncoder(),parts=[],cd=[],d=new Date();let 
 
 const look=()=>({app:'match-the-look',version:1,name:master.name,st:master.st,pal:master.pal,fx:defFx});
 const base=n=>(n.replace(/\.[^.]+$/,'').replace(/[^\w\- ]+/g,'').trim().slice(0,60)||'photo');
-function names(){const u=new Set();return targets.map(t=>{let b=base(t.name)+'-matched',n=b,k=2;while(u.has(n))n=b+'-'+k++;u.add(n);return n+'.jpg'})}
+function names(){const u=new Set();return targets.map(t=>{const fx=effFx(t),sx=mode==='master'?(master?'-matched':''):fx.id==='none'?'':'-'+((FX[fx.id]||{}).name||'edit').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');let b=base(t.name)+sx,n=b,k=2;while(u.has(n))n=b+'-'+k++;u.add(n);return n+'.jpg'})}
 async function full(t){const v=$('size').value,F=px(t.src,v==='full'?8000:+v,16e6),d=F.d.data,g=grader(t.st);
   const SM=new Uint8Array(d.length>>2);
   for(let i=0;i<d.length;i+=4){lab(d[i],d[i+1],d[i+2]);SM[i>>2]=skinW(T[0],T[1],T[2])*255;g(T[0],T[1],T[2]);rgb(T[0],T[1],T[2],d,i)}
