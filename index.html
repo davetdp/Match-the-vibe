@@ -304,6 +304,12 @@ h1.brandh .mark .blades{transform-origin:50% 50%;animation:mspin 14s linear infi
             <input type="file" id="lf" accept=".json,application/json" class="sr">
           </div>
         </details>
+        <details id="dhow">
+          <summary>How matching works</summary>
+          <p class="note">The tool reads the master's light and colour: how bright its shadows, midtones and highlights are, its colour cast (taken from greys and whites), how rich its colours are, and its six key colours.</p>
+          <p class="note">Each photo is moved toward that look: its tone first, then its colour balance and saturation, then a gentle pull toward the key colours. Big shifts are capped, so a very dark or very colourful master won't ruin a photo, and skin tones are protected so faces stay natural.</p>
+          <p class="note">The master look is remembered on this device. Save look exports it as a file you can load later or share.</p>
+        </details>
       </div>
     </details>
 
@@ -333,8 +339,7 @@ h1.brandh .mark .blades{transform-origin:50% 50%;animation:mspin 14s linear infi
 </main>
 
 <footer class="band foot">
-  <p><b>How it works.</b> Each photo is converted to Lab colour, which separates lightness from two colour axes (green–magenta and blue–yellow). The master's average and spread on each axis become the look. Tone match moves a photo's lightness and contrast to the master's; Colour match moves its colour balance and saturation. Palette pull nudges colours toward the nearest of the master's six key colours.</p>
-  <p>The master look is remembered on this device. Save look exports it as a file you can load later or share with someone else.</p>
+  <p>Everything runs in your browser. Your photos, presets, recipes and LUTs stay on this device; nothing is uploaded.</p>
 </footer>
 
 <div class="modal" id="recm" hidden>
