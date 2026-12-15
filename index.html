@@ -285,8 +285,9 @@ body.noph #adjp{display:none}
 .arow .note{margin:0;font-size:12px}
 .abtns{display:flex;gap:6px;flex:none}
 .btn.sm{min-height:34px;padding:0 12px;font-size:13px}
-#atabs button{flex:none;padding:0 14px}
-#atabs button.set::after{content:"•";color:var(--acc);margin-left:4px}
+#atabs{gap:4px;overflow:visible}
+#atabs button{flex:1 1 0;min-width:0;padding:0 2px;font-size:12px;position:relative}
+#atabs button.set::after{content:"";position:absolute;top:4px;right:6px;width:5px;height:5px;border-radius:50%;background:var(--acc)}
 </style>
 </head>
 <body>
@@ -357,7 +358,7 @@ body.noph #adjp{display:none}
           <ul class="sw" id="sw" aria-label="Master palette"></ul>
           <div id="meters"></div>
           <p class="legend">Grey bar is the master. Ring is the photo on screen before, red dot is after.</p>
-          <div class="row" hidden>
+          <div class="row" hidden style="display:none">
             <button class="btn" id="copy" type="button">Copy look</button>
             <button class="btn" id="savelook" type="button">Save look</button>
             <label class="btn" for="lf">Load look</label>
