@@ -272,6 +272,21 @@ body.mmode #fxp{display:none}
 #reads{display:none}
 body.noph #mtabs,body.noph #fxp,body.noph #dadj,body.noph #dsave,body.noph #saveall{display:none!important}
 body.noph .dock{grid-template-columns:minmax(0,1fr)}
+body.adjview #fxp,body.adjview #dadj{display:none!important}
+body:not(.adjview) #adjp{display:none}
+body.noph #adjp{display:none}
+.adjp{padding-top:2px}
+.adjp .ftabs{margin-top:6px}
+.adjp .actl{margin-top:8px}
+.adjp .actl label{display:flex;justify-content:space-between;font-size:15px;font-weight:500}
+.adjp .actl output{font-variant-numeric:tabular-nums;color:var(--mute)}
+.adjp input[type=range]{background:none}
+.arow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:2px}
+.arow .note{margin:0;font-size:12px}
+.abtns{display:flex;gap:6px;flex:none}
+.btn.sm{min-height:34px;padding:0 12px;font-size:13px}
+#atabs button{flex:none;padding:0 14px}
+#atabs button.set::after{content:"•";color:var(--acc);margin-left:4px}
 </style>
 </head>
 <body>
@@ -300,7 +315,7 @@ body.noph .dock{grid-template-columns:minmax(0,1fr)}
         <label class="empty" id="empty" for="tf" hidden><b>Select photos</b><span>Choose as many as you like.</span></label>
       </div>
     </div>
-    <div class="mtabs" id="mtabs" role="tablist" aria-label="Look source"><button type="button" role="tab" data-m="preset" aria-selected="true">Presets</button><button type="button" role="tab" data-m="master" aria-selected="false">Match master<i class="mdot" id="mdot" hidden></i></button></div>
+    <div class="mtabs" id="mtabs" role="tablist" aria-label="Look source"><button type="button" role="tab" data-m="preset" aria-selected="true">Presets</button><button type="button" role="tab" data-m="master" aria-selected="false">Match master<i class="mdot" id="mdot" hidden></i></button><button type="button" role="tab" data-m="adjust" aria-selected="false">Adjust<i class="mdot" id="adot" hidden></i></button></div>
     <div class="fxp" id="fxp" role="region" aria-label="Presets">
       <div class="prow"><button class="pnav" type="button" id="pprev" aria-label="Previous presets">‹</button><div class="fxgrid" id="fxgrid" role="group" aria-label="Presets"></div><button class="pnav" type="button" id="pnext" aria-label="More presets">›</button></div>
       <div class="sugg" id="sugg" hidden></div>
@@ -309,6 +324,11 @@ body.noph .dock{grid-template-columns:minmax(0,1fr)}
           <div class="seg" role="group" aria-label="Apply preset to"><button type="button" data-s="all">All photos</button><button type="button" data-s="one">This photo</button></div></div>
         <div class="fxrow" id="fxrow" hidden><label for="fxamt">Preset strength <output id="fxo">100%</output></label><input type="range" id="fxamt" min="0" max="100" value="100"></div>
       </div>
+    </div>
+    <div class="adjp" id="adjp" role="region" aria-label="Adjust">
+      <div class="ftabs" id="atabs" role="tablist" aria-label="Adjustment"></div>
+      <div class="ctl actl"><label for="aval"><span id="aname">Exposure</span><output id="aout">0</output></label><input type="range" id="aval" min="-100" max="100" value="0" step="1"></div>
+      <div class="arow"><span class="note">On top of your look, this photo only.</span><span class="abtns"><button type="button" class="btn ghost sm" id="areset">Reset</button><button type="button" class="btn sm" id="aall">Copy to all</button></span></div>
     </div>
     <details id="dadj" open>
       <summary>Match Master Look<span class="sumv" id="mname">Optional</span></summary>
@@ -726,7 +746,7 @@ $('rsave').addEventListener('click',async()=>{if(!draft)return;const name=($('rn
 $('fxgrid').addEventListener('click',e=>{const ed=e.target.closest('[data-ed]');if(ed){e.stopPropagation();openRec(ed.dataset.ed);return}
   if(e.target.closest('#newrec')){e.stopPropagation();openRec(null)}},true);
 function curFx(){const t=targets[cur];return t?t.fx:defFx}
-function syncFx(){const f=curFx(),many=targets.length>1;$('fxp').hidden=!targets.length;
+function syncFx(){if(typeof view!=='undefined'&&view==='adjust')syncAdj();const f=curFx(),many=targets.length>1;$('fxp').hidden=!targets.length;
   document.querySelectorAll('.fxt').forEach(b=>b.setAttribute('aria-pressed',b.dataset.fx===f.id?'true':'false'));
   $('fxname').textContent=(FX[f.id]||FX.none).name+(f.id!=='none'&&f.amt<100?' · '+f.amt+'%':'');$('fxname').hidden=mode==='master'||f.id==='none'||!targets.length;$('fxrow').hidden=f.id==='none';$('fxamt').value=f.amt;$('fxo').textContent=f.amt+'%';
   $('fxscope').hidden=!many;document.querySelectorAll('[data-s]').forEach(b=>b.classList.toggle('on',(b.dataset.s==='all')===applyAll))}
@@ -780,7 +800,7 @@ function sched(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;render()})}
 function render(){bump();if(!pv){meters(null,null);$('reads').textContent='';return}
   const t=pv.t,g=grader(t.st),o=pv.out.data,{n,L,A,B}=pv.lb,aL=[],aA=[],aB=[];
   for(let i=0;i<n;i++){g(L[i],A[i],B[i]);rgb(T[0],T[1],T[2],o,4*i);o[4*i+3]=255;if(i%7===0){aL.push(T[0]);aA.push(T[1]);aB.push(T[2])}}
-  {const fx=effFx(t),pre=fx.id!=='none'?o.slice():null;applyEffect(fx,o,pv.out.width,pv.out.height);if(pre&&skinK(fx))protect(o,pre,pv.mask||(pv.mask=skinMask(L,A,B,n)),skinK(fx))}$('cA').getContext('2d').putImageData(pv.out,0,0);clearTimeout(thT);thT=setTimeout(thumbs,140);
+  {const fx=effFx(t),pre=fx.id!=='none'?o.slice():null;applyEffect(fx,o,pv.out.width,pv.out.height);if(pre&&skinK(fx))protect(o,pre,pv.mask||(pv.mask=skinMask(L,A,B,n)),skinK(fx))}applyAdj(o,t.adj);$('cA').getContext('2d').putImageData(pv.out,0,0);clearTimeout(thT);thT=setTimeout(thumbs,140);
   meters(t.st,stats(aL,aA,aB,aL.length));
   $('reads').innerHTML=master&&mode==='master'?`<b>${esc(t.name)}</b> read as ${esc(vibe(t.st,t.pal).name)}; now matched to ${esc(master.name)}.`:`<b>${esc(t.name)}</b> reads as ${esc(vibe(t.st,t.pal).name)}. Pick a preset, or switch to Match master to copy another photo's look.`}
 
@@ -794,7 +814,7 @@ function reanalyse(){if(!master||(master.st&&master.st.Lp&&master.feat)||!master
 function setMaster(src,note){const a=analyze(src);master={st:a.st,pal:a.pal,feat:featOf(src),thumb:px(src,480).c.toDataURL('image/jpeg',.85)};$('msrc').textContent=note;renderMaster();setLookMode('master')}
 
 function addTarget(src,name,sample){const a=analyze(src);
-  targets.push({src,name,sample,st:a.st,pal:a.pal,fx:{...defFx},thumb:px(src,200).c.toDataURL('image/jpeg',.8)})}
+  targets.push({src,name,sample,adj:{},st:a.st,pal:a.pal,fx:{...defFx},thumb:px(src,200).c.toDataURL('image/jpeg',.8)})}
 function select(i){cur=Math.min(i,targets.length-1);const t=targets[cur],v=$('view');$('empty').hidden=!!t;v.classList.toggle('none',!t);
   if(!t){pv=null;for(const id of['cA','cB'])$(id).width=0;v.style.aspectRatio='3/2';v.style.maxWidth=''}
   else if(!pv||pv.t!==t){const P=px(t.src,coarse?1100:1400),lb=toLab(P.d);pv={t,lb,out:new ImageData(P.w,P.h)};
@@ -818,10 +838,27 @@ async function addFiles(fs){fs=fs.filter(f=>f.type.startsWith('image/'));if(!fs.
   for(let k=0;k<fs.length;k++){prog(`Adding ${k+1} of ${fs.length}…`,k/fs.length);await tick();
     try{addTarget(await loadImg(fs[k]),fs[k].name,false)}catch(e){bad++}}
   busy=false;pv=null;select(first);if(narrow)setTimeout(()=>document.querySelector('.viewwrap').scrollIntoView({block:'start',behavior:'smooth'}),60);prog(bad?`${bad} file${bad>1?'s':''} could not be read`:`${fs.length-bad} added. `+(master?'Ready to download.':'Pick a preset, or add a master photo.'))}
-function setLookMode(m){if(mode===m)return;mode=m;document.body.classList.toggle('mmode',m==='master');
+function setLookMode(m){view='look';if(mode===m){syncTabs();return}mode=m;document.body.classList.toggle('mmode',m==='master');
   document.querySelectorAll('#mtabs [data-m]').forEach(b=>b.setAttribute('aria-selected',b.dataset.m===m?'true':'false'));
-  $('dadj').open=true;if(ready){ready=null}strip();syncFx();render()}
-$('mtabs').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b&&!busy)setLookMode(b.dataset.m)});
+  $('dadj').open=true;if(ready){ready=null}strip();syncFx();syncTabs();render()}
+
+const ADJ=[['exp','Exposure'],['temp','Warmth'],['tint','Tint'],['hi','Highlights'],['sh','Shadows']];var akey='exp',view='look';
+const s2l=x=>x<=.04045?x/12.92:Math.pow((x+.055)/1.055,2.4),l2s=x=>x<=.0031308?12.92*x:1.055*Math.pow(x,1/2.4)-.055;
+function adjOn(a){return !!a&&ADJ.some(([k])=>a[k])}
+function applyAdj(d,a){if(!adjOn(a))return;const e=Math.pow(2,(a.exp||0)/100*1.5),t=(a.temp||0)/100,ti=(a.tint||0)/100,h=(a.hi||0)/100,sh=(a.sh||0)/100;
+  const g=[1+.18*t+.06*ti,1-.12*ti,1-.18*t+.06*ti],L=[0,1,2].map(c=>{const u=new Uint8ClampedArray(256);for(let i=0;i<256;i++){let x=l2s(Math.min(1,s2l(i/255)*e*g[c]));
+    x+=sh*2.2*x*(1-x)*(1-x);x+=h*2.2*x*x*(1-x);u[i]=Math.round(Math.max(0,Math.min(1,x))*255)}return u});
+  const[R,G,B]=L;for(let i=0;i<d.length;i+=4){d[i]=R[d[i]];d[i+1]=G[d[i+1]];d[i+2]=B[d[i+2]]}}
+function syncAdj(){const t=targets[cur],a=(t&&t.adj)||{};$('atabs').querySelectorAll('[data-k]').forEach(b=>{b.setAttribute('aria-selected',b.dataset.k===akey?'true':'false');b.classList.toggle('set',!!a[b.dataset.k])});
+  const v=a[akey]||0;$('aval').value=v;$('aout').textContent=(v>0?'+':'')+v;$('aname').textContent=ADJ.find(x=>x[0]===akey)[1];$('adot').hidden=!adjOn(a);$('areset').disabled=!adjOn(a)}
+$('atabs').innerHTML=ADJ.map(([k,n])=>`<button type="button" role="tab" data-k="${k}">${n}</button>`).join('');
+$('atabs').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){akey=b.dataset.k;syncAdj()}});
+$('aval').addEventListener('input',()=>{const t=targets[cur];if(!t)return;t.adj=t.adj||{};t.adj[akey]=+$('aval').value;unready();syncAdj();sched()});
+$('aval').addEventListener('dblclick',()=>{const t=targets[cur];if(!t)return;t.adj[akey]=0;syncAdj();sched()});
+$('areset').addEventListener('click',()=>{const t=targets[cur];if(!t)return;t.adj={};unready();syncAdj();sched()});
+$('aall').addEventListener('click',()=>{const t=targets[cur];if(!t)return;for(const o of targets)o.adj={...t.adj};unready();syncAdj();sched();prog(`Adjustments copied to ${targets.length} photo${targets.length>1?'s':''}.`)});
+function syncTabs(){const sel=view==='adjust'?'adjust':mode;document.querySelectorAll('#mtabs [data-m]').forEach(b=>b.setAttribute('aria-selected',b.dataset.m===sel?'true':'false'));document.body.classList.toggle('adjview',view==='adjust');if(view==='adjust')syncAdj()}
+$('mtabs').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b||busy)return;if(b.dataset.m==='adjust'){view='adjust'}else{view='look';setLookMode(b.dataset.m)}syncTabs()});
 async function masterFile(f){if(!f||!f.type.startsWith('image/'))return;try{setMaster(await loadImg(f),'Master: '+f.name);pv&&render()}catch(e){prog('Could not read that image')}}
 
 $('tf').addEventListener('change',e=>{const fs=[...e.target.files];e.target.value='';addFiles(fs)});
@@ -856,7 +893,7 @@ function names(){const u=new Set();return targets.map(t=>{const fx=effFx(t),sx=m
 async function full(t){const v=$('size').value,F=px(t.src,v==='full'?8000:+v,16e6),d=F.d.data,g=grader(t.st);
   const SM=new Uint8Array(d.length>>2);
   for(let i=0;i<d.length;i+=4){lab(d[i],d[i+1],d[i+2]);SM[i>>2]=skinW(T[0],T[1],T[2])*255;g(T[0],T[1],T[2]);rgb(T[0],T[1],T[2],d,i)}
-  {const fx=effFx(t),pre=fx.id!=='none'?d.slice():null;applyEffect(fx,d,F.w,F.h);if(pre&&skinK(fx))protect(d,pre,SM,skinK(fx))}F.c.getContext('2d').putImageData(F.d,0,0);const b=await new Promise(r=>F.c.toBlob(r,'image/jpeg',.92));F.c.width=0;if(!b)throw {code:'render'};return b}
+  {const fx=effFx(t),pre=fx.id!=='none'?d.slice():null;applyEffect(fx,d,F.w,F.h);if(pre&&skinK(fx))protect(d,pre,SM,skinK(fx))}applyAdj(d,t.adj);F.c.getContext('2d').putImageData(F.d,0,0);const b=await new Promise(r=>F.c.toBlob(r,'image/jpeg',.92));F.c.width=0;if(!b)throw {code:'render'};return b}
 function why(e){return e&&e.code==='declined'?'Download cancelled':e&&e.code==='rate_limited'?'A save prompt is already open':e&&e.code==='render'?'This photo is too large for this device; try a smaller size':'Could not save here'}
 async function run(fn){if(busy||!dl)return;busy=true;upd();try{await fn()}catch(e){prog(why(e))}busy=false;upd()}
 function zipAll(){return run(async()=>{const n=targets.length,nm=names(),files=[];
