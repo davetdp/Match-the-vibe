@@ -228,6 +228,25 @@ h1.brandh .mark{width:1.05em;height:1.05em;flex:none}
 h1.brandh .mark .blades{transform-origin:50% 50%;animation:mspin 14s linear infinite}
 @keyframes mspin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){h1.brandh .mark .blades{animation:none}}
+.mtabs{display:flex;gap:4px;background:var(--well);border-radius:12px;padding:4px;margin:12px 0 6px}
+.mtabs button{flex:1;border:0;background:transparent;color:var(--mute);font:600 15px Archivo,sans-serif;min-height:40px;border-radius:9px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+.mtabs button[aria-selected=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.mdot{width:7px;height:7px;border-radius:50%;background:var(--acc);display:inline-block}
+.mdot[hidden]{display:none}
+body:not(.mmode) #dadj{display:none}
+body.mmode #fxp{display:none}
+#dadj{border-top:0;margin-top:4px}
+#dadj>summary{display:none}
+#mcard:not(.none) .mintro{display:none}
+#mcard:not(.none) .mtop{grid-template-columns:72px minmax(0,1fr);align-items:center;gap:12px}
+#mcard:not(.none) .mimg{aspect-ratio:1;border-radius:10px}
+#mcard:not(.none) .mimg .rep{font-size:11px}
+#mcard:not(.none) .lookname{font-size:20px;margin:0}
+#mcard:not(.none) .mbtns{margin-top:8px}
+#mcard.none .mimg{min-height:110px}
+#dadj .mctl h3{margin-top:12px}
+#dfine{margin-top:10px}
+@media(max-width:700px){.viewwrap{position:sticky;top:0;z-index:6}}
 </style>
 </head>
 <body>
@@ -255,6 +274,7 @@ h1.brandh .mark .blades{transform-origin:50% 50%;animation:mspin 14s linear infi
         <label class="empty" id="empty" for="tf" hidden><b>Select photos</b><span>Choose as many as you like.</span></label>
       </div>
     </div>
+    <div class="mtabs" id="mtabs" role="tablist" aria-label="Look source"><button type="button" role="tab" data-m="preset" aria-selected="true">Presets</button><button type="button" role="tab" data-m="master" aria-selected="false">Match master<i class="mdot" id="mdot" hidden></i></button></div>
     <div class="fxp" id="fxp" role="region" aria-label="Presets">
       <div class="prow"><button class="pnav" type="button" id="pprev" aria-label="Previous presets">‹</button><div class="fxgrid" id="fxgrid" role="group" aria-label="Presets"></div><button class="pnav" type="button" id="pnext" aria-label="More presets">›</button></div>
       <div class="sugg" id="sugg" hidden></div>
@@ -264,10 +284,7 @@ h1.brandh .mark .blades{transform-origin:50% 50%;animation:mspin 14s linear infi
         <div class="fxrow" id="fxrow" hidden><label for="fxamt">Preset strength <output id="fxo">100%</output></label><input type="range" id="fxamt" min="0" max="100" value="100"></div>
       </div>
     </div>
-    <div class="strip" id="strip" aria-label="Selected photos"></div>
-    <p class="reads" id="reads"></p>
-
-    <details id="dadj">
+    <details id="dadj" open>
       <summary>Match Master Look<span class="sumv" id="mname">Optional</span></summary>
       <div id="mcard">
         <p class="note mintro">Copy the colours, light and mood of one photo onto all your photos. Skip it if you only want presets.</p>
@@ -289,8 +306,10 @@ h1.brandh .mark .blades{transform-origin:50% 50%;animation:mspin 14s linear infi
           <div class="seg" role="group" aria-label="Presets">
             <button type="button" data-p="subtle">Subtle</button><button type="button" data-p="match">Match</button><button type="button" data-p="strong">Strong</button>
           </div>
+          <details id="dfine"><summary>Fine-tune</summary>
           <div class="ctrls" id="ctrls"></div>
           <p class="note">Settings apply to every photo in the batch.</p>
+          </details>
         </div>
         <details id="dmood" class="mrest">
           <summary>Palette and mood readings</summary>
@@ -312,6 +331,9 @@ h1.brandh .mark .blades{transform-origin:50% 50%;animation:mspin 14s linear infi
         </details>
       </div>
     </details>
+
+    <div class="strip" id="strip" aria-label="Selected photos"></div>
+    <p class="reads" id="reads"></p>
 
     <details id="dsave">
       <summary>Download options</summary>
@@ -446,7 +468,8 @@ function skinW(L,a,b){if(a<=1||b<=.4*a||b>=2.3*a)return 0;const C=Math.hypot(a,b
 function skinMask(L,A,B,n){const m=new Uint8Array(n);for(let i=0;i<n;i++)m[i]=skinW(L[i],A[i],B[i])*255;return m}
 function protect(o,pre,m,k){for(let i=0,j=0;i<m.length;i++,j+=4){const q=m[i];if(!q)continue;const f=q/255*k;o[j]+=(pre[j]-o[j])*f;o[j+1]+=(pre[j+1]-o[j+1])*f;o[j+2]+=(pre[j+2]-o[j+2])*f}}
 const SKIN_K=.7,skinK=fx=>{const F=FX[fx.id];return !F||F.mono||(F.rec&&/mono/.test(F.rec.base))?0:SKIN_K};
-function grader(S){if(!master)return (L,a,b)=>{T[0]=L;T[1]=a;T[2]=b};const M=upgradeSt(master.st);S=upgradeSt(S);const P=prm,tone=P.tone/100,col=P.col/100,pull=P.pull/100,mix=P.mix/100;
+let mode='preset';const NOFX={id:'none',amt:100};const effFx=t=>mode==='master'?NOFX:t.fx;
+function grader(S){if(!master||mode!=='master')return (L,a,b)=>{T[0]=L;T[1]=a;T[2]=b};const M=upgradeSt(master.st);S=upgradeSt(S);const P=prm,tone=P.tone/100,col=P.col/100,pull=P.pull/100,mix=P.mix/100;
   const tp=[0,...S.Lp,100],m0=[0,...M.Lp,100];for(let i=1;i<tp.length;i++)tp[i]=Math.max(tp[i],tp[i-1]+.01);
   const mp=m0.slice(),sl=(j,k)=>Math.min(1.8,Math.max(.45,(m0[k]-m0[j])/(tp[k]-tp[j])));
   {const sh=mp[4]-tp[4];if(Math.abs(sh)>14)mp[4]=tp[4]+14*Math.sign(sh)}
@@ -685,7 +708,7 @@ $('fxgrid').addEventListener('click',e=>{const ed=e.target.closest('[data-ed]');
 function curFx(){const t=targets[cur];return t?t.fx:defFx}
 function syncFx(){const f=curFx(),many=targets.length>1;$('fxp').hidden=!targets.length;
   document.querySelectorAll('.fxt').forEach(b=>b.setAttribute('aria-pressed',b.dataset.fx===f.id?'true':'false'));
-  $('fxname').textContent=(FX[f.id]||FX.none).name+(f.id!=='none'&&f.amt<100?' · '+f.amt+'%':'');$('fxname').hidden=f.id==='none'||!targets.length;$('fxrow').hidden=f.id==='none';$('fxamt').value=f.amt;$('fxo').textContent=f.amt+'%';
+  $('fxname').textContent=(FX[f.id]||FX.none).name+(f.id!=='none'&&f.amt<100?' · '+f.amt+'%':'');$('fxname').hidden=mode==='master'||f.id==='none'||!targets.length;$('fxrow').hidden=f.id==='none';$('fxamt').value=f.amt;$('fxo').textContent=f.amt+'%';
   $('fxscope').hidden=!many;document.querySelectorAll('[data-s]').forEach(b=>b.classList.toggle('on',(b.dataset.s==='all')===applyAll))}
 function keepFx(){try{localStorage.setItem('mtl.fx',JSON.stringify(defFx));localStorage.setItem('mtl.fxone',applyAll?'0':'1')}catch(e){}}
 function setFx(id,amt){const t=targets[cur];if(!t)return;const fx={id,amt};
@@ -724,7 +747,7 @@ function photoSug(L,A,B,n){const Ls=[];let sk=0,Cs=0,red=0,ma=0,mb=0,lowC=0;
   let best=null,bs=0;for(const r of SGR)if(s[r[0]]>bs){bs=s[r[0]];best=r}
   return best||['any','this photo',['portra','matte']]}
 function suggest(){const t=pv&&pv.t,el=$('sugg');
-  sugg=t&&!master&&t.sg?t.sg[2].filter(id=>FX[id]):[];
+  sugg=t&&mode!=='master'&&t.sg?t.sg[2].filter(id=>FX[id]):[];
   document.querySelectorAll('.fxw').forEach(w=>{const b=w.querySelector('.fxt');w.classList.toggle('sg',!!b&&b.dataset.fx===sugg[0])});
   el.hidden=!sugg.length;if(el.hidden)return;
   el.innerHTML=`<span>Suggested for ${esc(t.sg[1])}</span>`+sugg.map(id=>`<button type="button" class="sgb${curFx().id===id?' on':''}" data-sg="${esc(id)}">${esc(FX[id].name)}</button>`).join('')}
@@ -737,18 +760,18 @@ function sched(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;render()})}
 function render(){bump();if(!pv){meters(null,null);$('reads').textContent='';return}
   const t=pv.t,g=grader(t.st),o=pv.out.data,{n,L,A,B}=pv.lb,aL=[],aA=[],aB=[];
   for(let i=0;i<n;i++){g(L[i],A[i],B[i]);rgb(T[0],T[1],T[2],o,4*i);o[4*i+3]=255;if(i%7===0){aL.push(T[0]);aA.push(T[1]);aB.push(T[2])}}
-  {const pre=t.fx.id!=='none'?o.slice():null;applyEffect(t.fx,o,pv.out.width,pv.out.height);if(pre&&skinK(t.fx))protect(o,pre,pv.mask||(pv.mask=skinMask(L,A,B,n)),skinK(t.fx))}$('cA').getContext('2d').putImageData(pv.out,0,0);clearTimeout(thT);thT=setTimeout(thumbs,140);
+  {const fx=effFx(t),pre=fx.id!=='none'?o.slice():null;applyEffect(fx,o,pv.out.width,pv.out.height);if(pre&&skinK(fx))protect(o,pre,pv.mask||(pv.mask=skinMask(L,A,B,n)),skinK(fx))}$('cA').getContext('2d').putImageData(pv.out,0,0);clearTimeout(thT);thT=setTimeout(thumbs,140);
   meters(t.st,stats(aL,aA,aB,aL.length));
-  $('reads').innerHTML=master?`<b>${esc(t.name)}</b> read as ${esc(vibe(t.st,t.pal).name)}; now matched to ${esc(master.name)}.`:`<b>${esc(t.name)}</b> reads as ${esc(vibe(t.st,t.pal).name)}. Pick a preset, or add a master photo to match its colours.`}
+  $('reads').innerHTML=master&&mode==='master'?`<b>${esc(t.name)}</b> read as ${esc(vibe(t.st,t.pal).name)}; now matched to ${esc(master.name)}.`:`<b>${esc(t.name)}</b> reads as ${esc(vibe(t.st,t.pal).name)}. Pick a preset, or switch to Match master to copy another photo's look.`}
 
-function renderMaster(){$('mcard').classList.toggle('none',!master);$('mrep').textContent=master?'Replace':'Choose';$('mclear').hidden=!master;$('mname').textContent=master?(vibe(master.st,master.pal).name):'Optional';if(!master){$('msrc').textContent='';upd();render();return}const v=vibe(master.st,master.pal);master.name=v.name;$('mthumb').src=master.thumb||'';
+function renderMaster(){$('mcard').classList.toggle('none',!master);$('mdot').hidden=!master;$('mrep').textContent=master?'Replace':'Choose';$('mclear').hidden=!master;$('mname').textContent=master?(vibe(master.st,master.pal).name):'Optional';if(!master){$('msrc').textContent='';upd();render();return}const v=vibe(master.st,master.pal);master.name=v.name;$('mthumb').src=master.thumb||'';
   $('lname').textContent=v.name;$('tags').innerHTML=v.tags.map(t=>`<li>${esc(t)}</li>`).join('');
   $('pbar').innerHTML=master.pal.map(p=>`<i style="flex:${p.s.toFixed(4)};background:${p.hex}"></i>`).join('');
   $('sw').innerHTML=master.pal.map(p=>`<li><i style="background:${p.hex}"></i>${p.hex}<span class="n">${Math.round(p.s*100)}%</span></li>`).join('');
   try{localStorage.setItem('mtl.master2',JSON.stringify(master))}catch(e){}
   unready();render()}
 function reanalyse(){if(!master||(master.st&&master.st.Lp&&master.feat)||!master.thumb)return;const im=new Image();im.onload=()=>{if(!master)return;if(!master.st.Lp){const a=analyze(im);master.st=a.st;master.pal=a.pal}master.feat=featOf(im);renderMaster();sched()};im.src=master.thumb}
-function setMaster(src,note){const a=analyze(src);master={st:a.st,pal:a.pal,feat:featOf(src),thumb:px(src,480).c.toDataURL('image/jpeg',.85)};$('msrc').textContent=note;renderMaster()}
+function setMaster(src,note){const a=analyze(src);master={st:a.st,pal:a.pal,feat:featOf(src),thumb:px(src,480).c.toDataURL('image/jpeg',.85)};$('msrc').textContent=note;renderMaster();setMode('master')}
 
 function addTarget(src,name,sample){const a=analyze(src);
   targets.push({src,name,sample,st:a.st,pal:a.pal,fx:{...defFx},thumb:px(src,200).c.toDataURL('image/jpeg',.8)})}
@@ -761,7 +784,7 @@ function select(i){cur=Math.min(i,targets.length-1);const t=targets[cur],v=$('vi
 function strip(){const s=$('strip');s.textContent='';
   targets.forEach((t,k)=>{const w=document.createElement('div');w.className='ti';
     const b=document.createElement('button');b.type='button';b.className='th'+(k===cur?' on':'');b.setAttribute('aria-label','Show '+t.name);b.title=t.name;
-    const im=document.createElement('img');im.src=t.thumb;im.alt='';b.append(im);if(t.fx.id!=='none'){const bd=document.createElement('span');bd.className='badge';bd.textContent=(FX[t.fx.id]||FX.none).name;b.append(bd)}b.onclick=()=>select(k);
+    const im=document.createElement('img');im.src=t.thumb;im.alt='';b.append(im);if(mode==='master'&&master){const bd=document.createElement('span');bd.className='badge';bd.textContent='Master';b.append(bd)}else if(mode!=='master'&&t.fx.id!=='none'){const bd=document.createElement('span');bd.className='badge';bd.textContent=(FX[t.fx.id]||FX.none).name;b.append(bd)}b.onclick=()=>select(k);
     const x=document.createElement('button');x.type='button';x.className='x';x.textContent='×';x.setAttribute('aria-label','Remove '+t.name);
     x.onclick=()=>{if(busy)return;ready=null;targets.splice(k,1);select(k<cur?cur-1:cur)};w.append(b,x);s.append(w)});
   const on=s.querySelector('.th.on');if(on){const w=on.parentNode;if(w.offsetLeft<s.scrollLeft||w.offsetLeft+w.offsetWidth>s.scrollLeft+s.clientWidth)s.scrollLeft=w.offsetLeft-8}
@@ -775,11 +798,15 @@ async function addFiles(fs){fs=fs.filter(f=>f.type.startsWith('image/'));if(!fs.
   for(let k=0;k<fs.length;k++){prog(`Adding ${k+1} of ${fs.length}…`,k/fs.length);await tick();
     try{addTarget(await loadImg(fs[k]),fs[k].name,false)}catch(e){bad++}}
   busy=false;pv=null;select(first);if(narrow)setTimeout(()=>document.querySelector('.viewwrap').scrollIntoView({block:'start',behavior:'smooth'}),60);prog(bad?`${bad} file${bad>1?'s':''} could not be read`:`${fs.length-bad} added. `+(master?'Ready to download.':'Pick a preset, or add a master photo.'))}
+function setMode(m){if(mode===m)return;mode=m;document.body.classList.toggle('mmode',m==='master');
+  document.querySelectorAll('#mtabs [data-m]').forEach(b=>b.setAttribute('aria-selected',b.dataset.m===m?'true':'false'));
+  $('dadj').open=true;if(ready){ready=null}strip();syncFx();render()}
+$('mtabs').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b&&!busy)setMode(b.dataset.m)});
 async function masterFile(f){if(!f||!f.type.startsWith('image/'))return;try{setMaster(await loadImg(f),'Master: '+f.name);pv&&render()}catch(e){prog('Could not read that image')}}
 
 $('tf').addEventListener('change',e=>{const fs=[...e.target.files];e.target.value='';addFiles(fs)});
 $('mf').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';masterFile(f)});
-$('mclear').addEventListener('click',()=>{if(busy)return;master=null;try{localStorage.removeItem('mtl.master2')}catch(e){}renderMaster();unready();prog('Master cleared. Presets still apply.')});
+$('mclear').addEventListener('click',()=>{if(busy)return;master=null;try{localStorage.removeItem('mtl.master2')}catch(e){}renderMaster();unready();prog('Master cleared.')});
 $('clear').addEventListener('click',()=>{if(busy)return;ready=null;targets=[];select(-1);prog('')});
 for(const[id,fn]of[['mcard',fs=>masterFile(fs[0])],['scard',addFiles]]){const el=$(id);
   el.addEventListener('dragover',e=>{e.preventDefault();el.classList.add('over')});el.addEventListener('dragleave',()=>el.classList.remove('over'));
@@ -809,7 +836,7 @@ function names(){const u=new Set();return targets.map(t=>{let b=base(t.name)+'-m
 async function full(t){const v=$('size').value,F=px(t.src,v==='full'?8000:+v,16e6),d=F.d.data,g=grader(t.st);
   const SM=new Uint8Array(d.length>>2);
   for(let i=0;i<d.length;i+=4){lab(d[i],d[i+1],d[i+2]);SM[i>>2]=skinW(T[0],T[1],T[2])*255;g(T[0],T[1],T[2]);rgb(T[0],T[1],T[2],d,i)}
-  {const pre=t.fx.id!=='none'?d.slice():null;applyEffect(t.fx,d,F.w,F.h);if(pre&&skinK(t.fx))protect(d,pre,SM,skinK(t.fx))}F.c.getContext('2d').putImageData(F.d,0,0);const b=await new Promise(r=>F.c.toBlob(r,'image/jpeg',.92));F.c.width=0;if(!b)throw {code:'render'};return b}
+  {const fx=effFx(t),pre=fx.id!=='none'?d.slice():null;applyEffect(fx,d,F.w,F.h);if(pre&&skinK(fx))protect(d,pre,SM,skinK(fx))}F.c.getContext('2d').putImageData(F.d,0,0);const b=await new Promise(r=>F.c.toBlob(r,'image/jpeg',.92));F.c.width=0;if(!b)throw {code:'render'};return b}
 function why(e){return e&&e.code==='declined'?'Download cancelled':e&&e.code==='rate_limited'?'A save prompt is already open':e&&e.code==='render'?'This photo is too large for this device; try a smaller size':'Could not save here'}
 async function run(fn){if(busy||!dl)return;busy=true;upd();try{await fn()}catch(e){prog(why(e))}busy=false;upd()}
 function zipAll(){return run(async()=>{const n=targets.length,nm=names(),files=[];
