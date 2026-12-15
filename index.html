@@ -747,12 +747,12 @@ $('rdel').addEventListener('click',()=>{const id=editing;if(!id||id==='new')retu
 $('rsave').addEventListener('click',async()=>{if(!draft)return;const name=($('rname').value||'').trim().slice(0,40)||'My preset';let id=editing;const wasNew=id==='new';
   if(pmode==='lut'){const ex=luts.find(l=>l.id===id);if(!ex&&!draftLut){$('lstat').innerHTML='<b>Choose a .cube file first.</b> '+LSTAT;return}
     let l;if(ex){l=Object.assign(ex,draftLut?{n:draftLut.n,one:draftLut.one,mn:draftLut.mn,mx:draftLut.mx,d:draftLut.d}:{},{name})}else{id='lut:'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);l={...draftLut,name,id,t:Date.now()};luts.push(l)}
-    const kept=await lutPut(l);closeRec();tiles();unready();strip();sched();flashTile(id);
-    prog((wasNew?`Preset “${name}” saved. Tap its tile to apply it.`:`Preset “${name}” updated`)+(kept?'':' It could not be stored on this device, so it lasts until you close the page.'));return}
+    const kept=await lutPut(l);closeRec();tiles();unready();if(wasNew&&targets.length)setFx(id,100);strip();sched();flashTile(id);
+    prog((wasNew?(targets.length?`Preset “${name}” saved and applied.`:`Preset “${name}” saved.`):`Preset “${name}” updated`)+(kept?'':' It could not be stored on this device, so it lasts until you close the page.'));return}
   const{_auto,...clean}=draft;
   if(wasNew){id='rec:'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);recipes.push({...clean,name,id})}else recipes=recipes.map(r=>r.id===id?{...clean,name,id}:r);
-  recSave();closeRec();tiles();unready();strip();sched();flashTile(id);
-  prog(wasNew?`Preset “${name}” saved. Tap its tile to apply it.`:`Preset “${name}” updated`)});
+  recSave();closeRec();tiles();unready();if(wasNew&&targets.length)setFx(id,100);strip();sched();flashTile(id);
+  prog(wasNew?(targets.length?`Preset “${name}” saved and applied.`:`Preset “${name}” saved.`):`Preset “${name}” updated`)});
 $('fxgrid').addEventListener('click',e=>{const ed=e.target.closest('[data-ed]');if(ed){e.stopPropagation();openRec(ed.dataset.ed);return}
   if(e.target.closest('#newrec')){e.stopPropagation();openRec(null)}},true);
 function curFx(){const t=targets[cur];return t?t.fx:defFx}
