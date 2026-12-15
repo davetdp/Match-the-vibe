@@ -229,9 +229,9 @@ h1.brandh .mark .blades{transform-origin:50% 50%;animation:mspin 14s linear infi
 @keyframes mspin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){h1.brandh .mark .blades{animation:none}}
 .mtabs{display:flex;gap:4px;background:var(--well);border-radius:12px;padding:4px;margin:12px 0 6px}
-.mtabs button{flex:1;border:0;background:transparent;color:var(--mute);font:600 15px Archivo,sans-serif;min-height:40px;border-radius:9px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+.mtabs button{white-space:nowrap;letter-spacing:-.01em;flex:1;border:0;background:transparent;color:var(--mute);font:600 15px Archivo,sans-serif;min-height:40px;border-radius:9px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
 .mtabs button[aria-selected=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.18)}
-.mdot{width:7px;height:7px;border-radius:50%;background:var(--acc);display:inline-block}
+.mdot{flex:none;width:6px;height:6px;border-radius:50%;background:var(--acc);display:inline-block}
 .mdot[hidden]{display:none}
 body:not(.mmode) #dadj{display:none}
 body.mmode #fxp{display:none}
